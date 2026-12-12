@@ -5980,6 +5980,8 @@ body.pv-in-void .pv-progress i {
   display: block;
   z-index: 1;
   pointer-events: none;
+  /* EndDimensionScene.js shows the canvas once its shaders are linked. */
+  transition: opacity .5s ease;
 }
 
 .pv-slot-crater {

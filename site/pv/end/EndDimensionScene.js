@@ -35,7 +35,10 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png' } = {}) {
     renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: false, // Half-res bloom & crisp NearestFilter pixels keep AA clean without extra MSAA cost.
-      powerPreference: 'high-performance',
+      // The same GPU as the runner's context: on laptops with two GPUs,
+      // 'high-performance' created a second GPU device (slow to start) and
+      // copied every frame across to the one driving the screen.
+      powerPreference: 'low-power',
       alpha: false,
     });
   } catch (err) {
@@ -44,6 +47,9 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png' } = {}) {
     return null;
   }
 
+  // The error check reads each new program's compile log synchronously, a
+  // round trip to the GPU process per shader (as in mascot.js).
+  renderer.debug.checkShaderErrors = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -292,11 +298,45 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png' } = {}) {
     post.render(scene, camera);
   };
 
-  // Initial static pose render so reduced-motion mode shows a rich frame immediately.
-  stepAndRender(0);
+  // ---------- Shaders ----------
+  // Every program the scene can use is compiled up front for both render
+  // paths: with bloom the scene draws into a half-float target, without it
+  // (low quality tier, lite mode) straight to the canvas with tone mapping,
+  // which needs different programs. compileAsync links them on the GPU's
+  // compile threads (KHR_parallel_shader_compile) while the page keeps
+  // running; linking them on the first frame, or when quality dropped and
+  // bloom switched off, stalled the page for up to a second mid-scroll.
+  // compileAsync builds the clipped character without its clipping plane, so
+  // one real frame down each path, in idle time, links that and uploads the
+  // textures. The canvas stays transparent until then, over the nebula backdrop.
+  let ready = false;
+  canvas.style.opacity = '0';
+  const idleFrame = () => new Promise(resolve => (window.requestIdleCallback
+    ? requestIdleCallback(resolve, { timeout: 300 })
+    : setTimeout(resolve, 16)));
+  (async () => {
+    try {
+      renderer.setRenderTarget(post.target);
+      await renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await renderer.compileAsync(scene, camera);
+      await post.compileAsync();
+    } catch (err) {
+      console.warn('End Dimension shader warm-up:', err);
+    }
+    // Lite mode can switch bloom off meanwhile; the quality tier is the truth.
+    await idleFrame();
+    post.setEnabled(!qualityMgr.getCurrent().bloom);
+    stepAndRender(0);
+    await idleFrame();
+    post.setEnabled(qualityMgr.getCurrent().bloom);
+    stepAndRender(0);
+    ready = true;
+    canvas.style.opacity = '';
+  })();
 
   const stopLoop = onFrame(dt => {
-    if (!visible || document.hidden) return;
+    if (!ready || !visible || document.hidden) return;
     if (reduced && !needsStaticFrame) return;
     needsStaticFrame = false;
     stepAndRender(dt);

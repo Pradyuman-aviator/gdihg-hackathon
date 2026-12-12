@@ -1,7 +1,7 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (which side the active timeline card is on, how fast the past-events
 // rail moves, the void's progress).
-import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.js';
+import { track, onFrame, onRead, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAwardsFx } from './awards-fx.js';
@@ -689,10 +689,38 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const over = $('.pv-void-over', sec);
   let endScene = null, want = false, shown = false, pendingP = 0;
 
+  // Creating a WebGL context, enabling an extension or reading a precision
+  // format waits for the GPU process: a few milliseconds while the page is
+  // still, up to a second while it draws a scroll or a jump down the page. So
+  // the footer's context is created at the first pause after the page loads,
+  // next to the runner's, with the extensions and formats three.js's
+  // WebGLRenderer asks for as it starts; it later takes the context over in
+  // EndDimensionScene.js. The attributes are the ones it asks for. Undrawn,
+  // the canvas stays transparent.
+  const cancelContext = whenQuiet(() => {
+    const gl = $('.pv-end-canvas', sec)?.getContext('webgl2', {
+      alpha: true, depth: true, stencil: false, antialias: false, powerPreference: 'low-power',
+    });
+    if (!gl) return;
+    for (const name of [
+      'EXT_color_buffer_float', 'WEBGL_clip_cull_distance', 'OES_texture_float_linear',
+      'EXT_color_buffer_half_float', 'WEBGL_multisampled_render_to_texture',
+      'WEBGL_render_shared_exponent', 'EXT_texture_filter_anisotropic', 'KHR_parallel_shader_compile',
+    ]) gl.getExtension(name);
+    gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT);
+    gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+  }, { after: performance.now() + 1500 });
+
   // Keep the entire Three.js graph out of the landing page's startup path.
-  const io = new IntersectionObserver(async ([entry]) => {
-    if (!entry.isIntersecting) return;
-    io.disconnect();
+  // The scene is built at the first pause in scrolling once the footer is
+  // within four screens, and only forced at 1200 px if there is no pause.
+  let building = false, cancelQuiet = null;
+  const build = async () => {
+    if (building) return;
+    building = true;
+    cancelContext();
+    cancelQuiet?.();
+    near.disconnect(); close.disconnect();
     try {
       const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
       endScene = initEndDimensionScene(sec, { skinUrl: skin });
@@ -703,8 +731,13 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     } catch (err) {
       console.warn('End Dimension unavailable:', err);
     }
-  }, { rootMargin: '1200px 0px' });
-  io.observe(sec);
+  };
+  const near = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !cancelQuiet) cancelQuiet = whenQuiet(build);
+  }, { rootMargin: '400% 0px' });
+  const close = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) build(); }, { rootMargin: '1200px 0px' });
+  near.observe(sec);
+  close.observe(sec);
 
   onFrame(() => {
     const show = want && (reduced || !signals.runnerIn);
