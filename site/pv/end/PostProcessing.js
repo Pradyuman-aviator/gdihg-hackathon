@@ -84,6 +84,20 @@ export function createPostProcessing(renderer, { threshold = 0.82, strength = 0.
     getLastStats() {
       return { calls: lastCalls, triangles: lastTriangles };
     },
+    // The target the scene draws into while bloom is on.
+    get target() {
+      return sceneRT;
+    },
+    // Link the three pass programs off the main thread, each for the target
+    // it draws into (the composite draws to the canvas, with tone mapping).
+    async compileAsync() {
+      for (const [mat, rt] of [[extractMat, brightRT], [blurMat, blurH], [compMat, null]]) {
+        passMesh.material = mat;
+        renderer.setRenderTarget(rt);
+        await renderer.compileAsync(passScene, quadCam);
+      }
+      renderer.setRenderTarget(null);
+    },
     setSize(width, height, pixelRatio) {
       const rw = Math.max(2, Math.round(width * pixelRatio));
       const rh = Math.max(2, Math.round(height * pixelRatio));

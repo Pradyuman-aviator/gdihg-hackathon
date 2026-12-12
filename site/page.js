@@ -7,7 +7,7 @@ import { split, reveal, tilt, magnetic, glow, ripple } from './pv/fx.js';
 import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
-import { measure, kick, reduced } from './pv/scroll.js';
+import { measure, kick, reduced, whenQuiet } from './pv/scroll.js';
 import { initRegistration } from './register.js';
 
 export function initPageView() {
@@ -61,12 +61,24 @@ export function initPageView() {
     .then(api => { (window.__pv ??= {}).mascot = api; })
     .catch(err => console.warn('Page view runner:', err));
 
+  // Start the runner at the first pause after the intro, while the visitor
+  // reads the hero: creating its WebGL context and linking its shaders blocks
+  // the page for up to a second, and on the first scroll that froze the page
+  // mid-scroll. A station coming into view still starts it if there is no pause.
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    cancelQuiet();
+    nearStage.disconnect();
+    startRunner();
+  };
+  const cancelQuiet = whenQuiet(start, { after: introEnd });
   // Observe every station, including the one just below the fold after the hero intro.
   const nearStage = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
-    nearStage.disconnect();
     const delay = scrollY === 0 ? Math.max(0, introEnd - performance.now()) : 0;
-    setTimeout(startRunner, delay);
+    setTimeout(start, delay);
   }, { rootMargin: '64px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
 }

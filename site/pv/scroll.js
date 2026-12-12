@@ -10,6 +10,7 @@
 // Layout reads (getBoundingClientRect, offsetWidth …) belong here: the
 // previous frame's writes are already laid out, so they cost nothing. The
 // same read after a style write forces a synchronous layout.
+// whenQuiet(fn): fn() in an idle period once the page has stopped scrolling.
 
 const state = { y: 0, vy: 0, vh: innerHeight, vw: innerWidth, dir: 0, docH: 1 };
 const tracks = [];
@@ -118,6 +119,36 @@ addEventListener('resize', () => { measure(); kick(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 new ResizeObserver(() => { measure(); kick(); }).observe(document.documentElement);
 export { measure, kick };
+
+// ---------- Quiet time ----------
+// Creating a WebGL context or linking shaders blocks the main thread for a
+// few hundred milliseconds, up to a second on a busy GPU. whenQuiet(fn) runs
+// fn in an idle period once the page has not scrolled for `quiet` ms, and not
+// before `after` (a performance.now() time), so that work lands while nothing
+// on the page is moving instead of in the middle of a scroll. Returns a
+// function that cancels it.
+let lastScroll = -Infinity;
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+const idleCb = window.requestIdleCallback
+  ? cb => requestIdleCallback(cb, { timeout: 600 })
+  : cb => setTimeout(cb, 50);
+export function whenQuiet(fn, { after = 0, quiet = 450 } = {}) {
+  let done = false;
+  const check = () => {
+    if (done) return;
+    const now = performance.now();
+    const wait = Math.max(after - now, lastScroll + quiet - now);
+    if (wait > 0 || document.hidden) { setTimeout(check, Math.max(100, wait)); return; }
+    idleCb(() => {
+      if (done) return;
+      if (performance.now() - lastScroll < quiet) { setTimeout(check, quiet); return; }
+      done = true;
+      fn();
+    });
+  };
+  check();
+  return () => { done = true; };
+}
 
 // Smooth scroll to an element or the top; native smooth scrolling, offset for the bar.
 export function goTo(target, { instant = false } = {}) {
