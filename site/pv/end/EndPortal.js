@@ -1,6 +1,6 @@
 // Textured 12-block 3D End Portal with sculpted Eyes of Ender, custom GLSL swirling
 // cosmic abyss ShaderMaterial, and additive volumetric vertical portal light shafts.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import {
   portalVertexShader,
   portalFragmentShader,

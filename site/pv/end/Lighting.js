@@ -1,6 +1,6 @@
 // Cinematic End Dimension lighting: deep violet fill, cool moonlit key light,
 // magenta rim light, and dynamic point lights for the End Portal and Crystals.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 
 export function createLighting(scene) {
   const group = new THREE.Group();

@@ -1,15 +1,90 @@
 // Plunging Minecraft character falling straight into the End Portal vortex along scroll progress,
-// wearing the project's actual 64x64 developer skin (assets/me.png) via avatar.js,
+// wearing the project's actual 64x64 developer skin (assets/me.png),
 // clipped cleanly at the swirling portal surface with purple portal rim illumination.
-import * as THREE from 'three';
-import { createAvatar } from '../../../engine/world/avatar.js';
+import * as THREE from './three.js';
+import { paintSkin, boxRegions } from '../../../engine/world/skin.js';
+import { makeCanvas } from './textures.js';
+
+// The player body as engine/world/avatar.js builds it (8-px head with a hat
+// layer, 12-px limbs, 32 px tall), without its walking, swimming and phone
+// poses. avatar.js needs the page's import map and DOM, which the worker
+// drawing this scene does not have.
+const PX = 1.8 / 32;
+
+function skinnedBox(w, h, d, regions, material, inflate = 0) {
+  const g = new THREE.BoxGeometry((w + inflate) * PX, (h + inflate) * PX, (d + inflate) * PX);
+  const uv = g.getAttribute('uv');
+  regions.forEach(([x, y, rw, rh], face) => {
+    const u0 = x / 64, u1 = (x + rw) / 64, vt = 1 - y / 64, vb = 1 - (y + rh) / 64;
+    const o = face * 4;
+    uv.setXY(o, u0, vt); uv.setXY(o + 1, u1, vt); uv.setXY(o + 2, u0, vb); uv.setXY(o + 3, u1, vb);
+  });
+  return new THREE.Mesh(g, material);
+}
+
+function buildPlayer(material) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const torso = skinnedBox(8, 12, 4, boxRegions(16, 16, 8, 12, 4), material);
+  torso.position.y = 18 * PX;
+  body.add(torso);
+  const head = new THREE.Group();
+  head.position.y = 24 * PX;
+  const headMesh = skinnedBox(8, 8, 8, boxRegions(0, 0, 8, 8, 8), material);
+  const hat = skinnedBox(8, 8, 8, boxRegions(32, 0, 8, 8, 8), material, 1);
+  headMesh.position.y = hat.position.y = 4 * PX;
+  head.add(headMesh, hat);
+  body.add(head);
+  const limb = (u, v, x, y, drop) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x * PX, y * PX, 0);
+    const mesh = skinnedBox(4, 12, 4, boxRegions(u, v, 4, 12, 4), material);
+    mesh.position.y = drop * PX;
+    pivot.add(mesh);
+    body.add(pivot);
+    return pivot;
+  };
+  // Character's right is -x when facing +z.
+  return {
+    root, body,
+    armR: limb(40, 16, -6, 22, -5), armL: limb(32, 48, 6, 22, -5),
+    legR: limb(0, 16, -2, 12, -6), legL: limb(16, 48, 2, 12, -6),
+  };
+}
+
+// The default skin until the PNG is fetched and decoded, then the PNG if it
+// is a 64×64 skin. fetch and createImageBitmap work in a worker; Image does not.
+function skinTexture(skinUrl) {
+  const canvas = makeCanvas(64, 64);
+  const ctx = canvas.getContext('2d');
+  paintSkin(ctx);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  if (skinUrl) {
+    fetch(skinUrl)
+      .then(res => (res.ok ? res.blob() : null))
+      .then(blob => blob && createImageBitmap(blob))
+      .then(img => {
+        if (!img || img.width !== 64 || img.height !== 64) return;
+        ctx.clearRect(0, 0, 64, 64);
+        ctx.drawImage(img, 0, 0);
+        img.close();
+        tex.needsUpdate = true;
+      })
+      .catch(() => console.warn('Skin not found:', skinUrl));
+  }
+  return tex;
+}
 
 export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane = null } = {}) {
   const group = new THREE.Group();
-  const av = createAvatar(skinUrl);
 
-  // Switch character material to MeshStandardMaterial for crisp directional + purple under-lighting.
-  const skinTex = av.material.map;
+  // MeshStandardMaterial for crisp directional + purple under-lighting.
+  const skinTex = skinTexture(skinUrl);
   const litMat = new THREE.MeshStandardMaterial({
     map: skinTex,
     alphaTest: 0.5,
@@ -19,12 +94,7 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
     emissiveIntensity: 0.25,
     clippingPlanes: clipPlane ? [clipPlane] : [],
   });
-
-  av.root.traverse(obj => {
-    if (obj.isMesh && obj.material === av.material) {
-      obj.material = litMat;
-    }
-  });
+  const av = buildPlayer(litMat);
 
   // Base avatar height scaled proportionally to the 3x3 End Portal.
   av.root.scale.setScalar(1.38);
@@ -73,7 +143,7 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
       litMat.emissiveIntensity = 0.22 + fallT * 0.55 + 0.1 * Math.sin(time * 4.0);
     },
     dispose() {
-      av.material.dispose();
+      av.root.traverse(obj => obj.geometry?.dispose());
       litMat.dispose();
       skinTex.dispose();
     },

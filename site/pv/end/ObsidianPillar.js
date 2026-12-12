@@ -1,5 +1,5 @@
 // Tall pixelated Obsidian Pillars crowned with textured Bedrock bases for End Crystals.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 
 export function createObsidianPillar(textures, {
   position = [0, 0, 0],

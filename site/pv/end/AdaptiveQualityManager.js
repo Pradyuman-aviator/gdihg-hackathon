@@ -1,7 +1,8 @@
 // Rolling frame-time governor that adapts DPR, selective bloom, and particle
 // draw count to keep Desktop ~60 FPS and Mobile >= 30 FPS automatically.
 
-export function createAdaptiveQualityManager({ isMobile = false, onChange } = {}) {
+// `dpr` is the page's devicePixelRatio, which a worker does not have.
+export function createAdaptiveQualityManager({ isMobile = false, dpr = 1, onChange } = {}) {
   const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2)
     || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 
@@ -12,7 +13,7 @@ export function createAdaptiveQualityManager({ isMobile = false, onChange } = {}
   let lastApply = performance.now();
 
   const settingsFor = t => {
-    const nativePr = Math.min(devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+    const nativePr = Math.min(dpr || 1, isMobile ? 1.25 : 1.5);
     if (t === 'low') {
       return {
         tier: 'low',
