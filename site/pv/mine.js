@@ -109,13 +109,14 @@ function setup(logo, hero) {
     if (n) b.style.backgroundSize = `${(h1.clientWidth / 740 * 17).toFixed(1)}px`;
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...found].sort((a, b) => a - b))); } catch {} };
-  let hold = null, pick = null, inv = null, pendingEnd = -1, lastTouch = -1e9, fontReq = null;
+  let hold = null, pick = null, inv = null, pendingEnd = -1, lastTouch = -1e9, fontReq = null, finale = false;
   // The sparkle (the clue) shows only in letters that still hide a relic.
   logo.canSparkle = i => !found.has(i);
 
   // ---------- Holding ----------
   function press(e) {
-    if (hold || (e.pointerType === 'mouse' && e.button)) return;
+    // No new hold once the ninth relic is out: the ending owns the letters until it closes.
+    if (hold || finale || pendingEnd >= 0 || h1.classList.contains('pv-ending') || (e.pointerType === 'mouse' && e.button)) return;
     const i = logo.letterAt(e.clientX, e.clientY);
     if (i < 0 || letters[i].state.mine) return;
     if (e.pointerType === 'touch') lastTouch = performance.now();
@@ -159,8 +160,8 @@ function setup(logo, hero) {
   function placePick() {
     if (!pick) return;
     // The pick's striking corner sits on the pointer; it swings about its handle end.
-    pick.style.left = `${hold.x}px`;
-    pick.style.top = `${hold.y}px`;
+    // The independent translate property moves it on the compositor; the swing animates transform.
+    pick.style.translate = `${hold.x}px ${hold.y}px`;
   }
   function move(e) {
     if (e.pointerId !== hold?.id) return;
@@ -358,6 +359,8 @@ function setup(logo, hero) {
 
   // ---------- The secret ending (ending.js, part 3) ----------
   function ending(last = 8) {
+    cancel();
+    finale = true;
     const ctx = {
       logo, hero, h1, reduced, lite: logo.lite,
       relics: RELICS.map((r, i) => ({ i, ch: letters[i].ch, name: r.name, icon: icons[i] })),
@@ -371,7 +374,8 @@ function setup(logo, hero) {
         if (typeof fn !== 'function') throw new Error('no ending');
         return fn(ctx);
       })
-      .then(() => true, () => { toast(last); return false; });
+      .then(() => true, () => { toast(last); return false; })
+      .finally(() => { finale = false; });
   }
 
   // ---------- Listeners ----------
@@ -383,7 +387,7 @@ function setup(logo, hero) {
   if (found.size) inventory();
   // A press that arrived while this module loaded.
   const d = logo.down;
-  if (d) press({ pointerId: d.id, pointerType: d.type, clientX: d.x, clientY: d.y, button: 0 });
+  if (d) press({ pointerId: d.id, pointerType: d.type, clientX: d.x, clientY: d.y, button: d.button });
 
   const api = {
     relics: RELICS.map(r => r.name),
@@ -392,6 +396,7 @@ function setup(logo, hero) {
       found.clear();
       save();
       inv?.slots.forEach(s => { s.classList.remove('has'); s.firstChild.style.backgroundImage = ''; s.lastChild.textContent = 'Empty slot'; });
+      logo.sparkleLater?.();
     },
     ending,
   };

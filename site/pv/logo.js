@@ -338,6 +338,8 @@ export function initLogo(hero) {
   function sparkle() {
     sparkTimer = 0;
     if (!onScreen || document.hidden) return;   // the observer and visibilitychange restart it
+    // Every relic found: nothing left to hint at. mine.js calls sparkleLater() again after a reset.
+    if (!letters.some(L => api.canSparkle(L.i))) return;
     const pool = letters.filter(L => !L.held && api.canSparkle(L.i));
     if (pool.length) {
       const L = pick(pool), [x, y] = pointIn(L);
@@ -355,6 +357,7 @@ export function initLogo(hero) {
     }
     sparkleLater();
   }
+  api.sparkleLater = () => { if (cut && onScreen) sparkleLater(rnd(2500, 5000)); };
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && onScreen && cut && !sparkTimer) sparkleLater(rnd(2000, 5000));
   });
@@ -454,13 +457,21 @@ export function initLogo(hero) {
     // Content scrolls under a still pointer without pointer events.
     addEventListener('scroll', () => { if (hot >= 0 || tilt.tp) relax(false); }, { passive: true });
   }
+  // A touch waits a moment before the hover effect: a swipe that scrolls the page is
+  // cancelled by then (pointercancel clears api.down) and starts no particles.
+  let touchTimer = 0;
   h1.addEventListener('pointerdown', e => {
-    api.down = { id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY };
+    api.down = { id: e.pointerId, type: e.pointerType, button: e.button, x: e.clientX, y: e.clientY };
     loadMine();
     if (e.pointerType !== 'touch') return;
-    wake();
-    detail();
-    hover(letterAt(e.clientX, e.clientY));
+    clearTimeout(touchTimer);
+    const { pointerId: id, clientX: x, clientY: y } = e;
+    touchTimer = setTimeout(() => {
+      if (api.down?.id !== id) return;
+      wake();
+      detail();
+      hover(letterAt(x, y));
+    }, 130);
   }, { passive: true });
   for (const type of ['pointerup', 'pointercancel']) {
     addEventListener(type, e => { if (e.pointerId === api.down?.id) api.down = null; }, { passive: true });

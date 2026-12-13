@@ -1,5 +1,5 @@
 // Page-view countdown, snow, scroll parallax and the living wordmark (logo.js).
-import { onFrame, onLite, reduced, state } from './scroll.js';
+import { onFrame, onLite, reduced, state, kick } from './scroll.js';
 import { setText } from './fx.js';
 import { initLogo } from './logo.js';
 
@@ -118,7 +118,7 @@ function initSnow(hero) {
 
   // The secret ending (ending.js) holds the snow still while it plays.
   let still = false;
-  (window.__pv ??= {}).snow = { pause(on) { still = !!on; } };
+  (window.__pv ??= {}).snow = { pause(on) { still = !!on; if (!still) kick(); } };
   let elapsed = 0;
   const stop = onFrame(dt => {
     if (still || document.hidden || state.y > h + 80) return false;

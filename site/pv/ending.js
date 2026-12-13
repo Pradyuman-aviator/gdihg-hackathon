@@ -187,16 +187,16 @@ function play({ logo, hero, h1, reduced, relics, inventory, href }) {
     }
     const back = reduced ? 0 : 650;
     const fades = [];
-    for (const e of made) {
-      if (!e.isConnected || e.parentNode?.closest?.('.pv-fin-gem, .pv-fin-relic, .pv-fin-beam, .pv-fin-aurora, .pv-fin-portal')) continue;
-      const o = +getComputedStyle(e).opacity;
-      if (o > 0 && back) fades.push(e.animate([{ opacity: o }, { opacity: 0 }], { duration: back, fill: 'forwards' }));
-    }
+    // Every opacity is read before the first fade starts: a read after animate() recalculates style each time.
+    const out = back ? made.filter(e => e.isConnected && !e.parentNode?.closest?.('.pv-fin-gem, .pv-fin-relic, .pv-fin-beam, .pv-fin-aurora, .pv-fin-portal')) : [];
+    const outO = out.map(e => +getComputedStyle(e).opacity);
+    const heldO = back ? held.map(([e]) => +getComputedStyle(e).opacity) : [];
+    out.forEach((e, k) => { if (outO[k] > 0) fades.push(e.animate([{ opacity: outO[k] }, { opacity: 0 }], { duration: back, fill: 'forwards' })); });
     // Whatever was dimmed comes back.
-    for (const [e, a] of held) {
-      if (back) fades.push(e.animate([{ opacity: +getComputedStyle(e).opacity }, { opacity: 1 }], { duration: back, fill: 'forwards' }));
+    held.forEach(([e, a], k) => {
+      if (back) fades.push(e.animate([{ opacity: heldO[k] }, { opacity: 1 }], { duration: back, fill: 'forwards' }));
       else a.cancel();
-    }
+    });
     window.__pv?.snow?.pause(false);
     hero.classList.remove('pv-ending');
     setTimeout(() => {
@@ -218,6 +218,15 @@ function play({ logo, hero, h1, reduced, relics, inventory, href }) {
   const w = h1.offsetWidth, h = h1.offsetHeight, s = r.width / w || 1;
   const local = (cx, cy) => ({ x: (cx - r.left) / s, y: (cy - r.top) / s });
   const small = innerWidth < 761;
+  // All layout reads happen here, before the first class or DOM write, so starting costs one layout.
+  const heroBottom = hero.getBoundingClientRect().bottom;
+  const slots = inventory?.slots || [];
+  const fromBar = !!(inventory?.shown?.() && slots[0]?.getBoundingClientRect().width);
+  const starts = relics.map((rel, k) => {
+    if (fromBar) { const b = slots[k].getBoundingClientRect(); return local(b.left + b.width / 2, b.top + b.height / 2); }
+    const lr = logo.rect(k);
+    return local((lr.left + lr.right) / 2, (lr.top + lr.bottom) / 2);
+  });
   h1.classList.add('pv-ending');
   hero.classList.add('pv-ending');
   // Letters stop following the pointer while the mountain does this.
@@ -228,7 +237,7 @@ function play({ logo, hero, h1, reduced, relics, inventory, href }) {
   // 0-1 s: one overlay darkens everything behind the logo (it sits at the
   // bottom of the h1's stacking context, which rises above the hero's content).
   const dark = el('pv-fin-dark', h1, h1.firstChild);
-  const y0 = -innerHeight * .5, y1 = Math.max(hero.getBoundingClientRect().bottom + 200, innerHeight * 1.5);
+  const y0 = -innerHeight * .5, y1 = Math.max(heroBottom + 200, innerHeight * 1.5);
   dark.style.cssText = `left:${((-r.left - 40) / s).toFixed(1)}px;top:${((y0 - r.top) / s).toFixed(1)}px;width:${((innerWidth + 80) / s).toFixed(1)}px;height:${((y1 - y0) / s).toFixed(1)}px`;
   anim(dark, [{ opacity: 0 }, { opacity: .86 }], { duration: 1000, easing: 'ease-in-out' });
   at(900, () => window.__pv?.snow?.pause(true));
@@ -252,18 +261,11 @@ function play({ logo, hero, h1, reduced, relics, inventory, href }) {
   const P = { x: w / 2, y: h * 1.08 };
   const theta = (k, t) => k / 9 * TAU - Math.PI / 2 + (t - 1000) / 1000 * TAU / 1.7;
   const E = (k, t) => { const a = theta(k, t); return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), d: Math.sin(a) }; };
-  const slots = inventory?.slots || [];
-  const fromBar = !!(inventory?.shown?.() && slots[0]?.getBoundingClientRect().width);
   relics.forEach((rel, k) => {
-    let S;
+    const S = starts[k];
     if (fromBar) {
-      const b = slots[k].getBoundingClientRect();
-      S = local(b.left + b.width / 2, b.top + b.height / 2);
       const icon = slots[k].firstChild;
       held.push([icon, icon.animate([{ opacity: 1 }, { opacity: .18 }], { duration: 300, delay: k * 50, fill: 'forwards' })]);
-    } else {
-      const lr = logo.rect(k);
-      S = local((lr.left + lr.right) / 2, (lr.top + lr.bottom) / 2);
     }
     const A = E(k, 1000), mid = { x: lerp(S.x, A.x, .5), y: lerp(S.y, A.y, .55) };
     const frames = [];
