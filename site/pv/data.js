@@ -2,10 +2,17 @@
 // Everything else (schedule, prizes, sponsors, tracks, FAQ, venue, forms)
 // is read from the <article data-station> cards, so the two views stay in sync.
 
-// Organising team. `photo` is optional (a 400×500 WebP in assets/team/);
+// Organising team. `photo` is optional (a 500×500 WebP in assets/team/);
 // without one the card draws a pixel portrait from the name.
 export const TEAM = [
-  { name: 'will be announcing soon', role: 'Lead Organiser', tba: true },
+  { name: 'Harsh Bhushan Pathak', role: 'Lead', photo: 'assets/team/harsh-bhushan-pathak.webp' },
+  { name: 'Divyansh Jamwal', role: 'Co-Lead', photo: 'assets/team/divyansh-jamwal.webp' },
+  { name: 'Daksh', role: 'Co-Lead', photo: 'assets/team/daksh.webp' },
+  { name: 'Parthivi Pradhan', role: 'Student Coordinator' },
+  { name: 'Prashant Bahuguna', role: 'Web Dev Lead', photo: 'assets/team/prashant-bahuguna.webp' },
+  { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: 'assets/team/saurabh-chauhan.webp' },
+  { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: 'assets/team/omanshi-rajpurohit.webp' },
+  { name: 'Atul Koundal', role: 'Operations Lead', photo: 'assets/team/atul-koundal.webp' },
 ];
 
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its
