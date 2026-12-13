@@ -628,21 +628,141 @@ function awardsHTML(c) {
   </section>`;
 }
 
+const CREW_RANKS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
+
+function crewRank(role = '', idx = 0) {
+  if (/^co-?lead$|^lead$|lead\s*organi[sz]|head|captain|convener/i.test(role)) return 'r1';
+  if (/tech|dev|engineer|system|web|ai/i.test(role)) return 'r2';
+  if (/pr\b|outreach|sponsor|community/i.test(role)) return 'r6';
+  if (/operations|ops/i.test(role)) return 'r5';
+  if (/coord|manage/i.test(role)) return 'r3';
+  if (/design|ui|ux|art|creative|media/i.test(role)) return 'r4';
+  return CREW_RANKS[idx % CREW_RANKS.length];
+}
+
+// Hierarchical pixel mob motifs (expressed visually with zero mob names in DOM or UI).
+const CREW_CRESTS = {
+  // Rank 1: Obsidian winged dragon silhouette with horns & magenta eyes
+  r1: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Wing silhouettes -->
+    <rect x="4" y="6" width="12" height="3" fill="#180d26"/><rect x="8" y="9" width="10" height="4" fill="#2a1642"/>
+    <rect x="4" y="9" width="4" height="5" fill="#12091c"/><rect x="12" y="13" width="6" height="5" fill="#180d26"/>
+    <rect x="48" y="6" width="12" height="3" fill="#180d26"/><rect x="46" y="9" width="10" height="4" fill="#2a1642"/>
+    <rect x="56" y="9" width="4" height="5" fill="#12091c"/><rect x="46" y="13" width="6" height="5" fill="#180d26"/>
+    <!-- Horns -->
+    <rect x="20" y="0" width="4" height="6" fill="#3a3347"/><rect x="22" y="0" width="2" height="4" fill="#6b5d82"/>
+    <rect x="40" y="0" width="4" height="6" fill="#3a3347"/><rect x="40" y="0" width="2" height="4" fill="#6b5d82"/>
+    <!-- Head & snout -->
+    <rect x="18" y="6" width="28" height="18" fill="#140c1f"/><rect x="20" y="8" width="24" height="14" fill="#221533"/>
+    <rect x="24" y="16" width="16" height="8" fill="#2d1d42"/>
+    <!-- Glowing magenta eyes & breath crest -->
+    <rect x="21" y="11" width="6" height="3" fill="#d946ef"/><rect x="23" y="11" width="2" height="3" fill="#fdf4ff"/>
+    <rect x="37" y="11" width="6" height="3" fill="#d946ef"/><rect x="39" y="11" width="2" height="3" fill="#fdf4ff"/>
+    <rect x="29" y="6" width="6" height="3" fill="#9333ea"/><rect x="27" y="18" width="3" height="2" fill="#4c1d95"/><rect x="34" y="18" width="3" height="2" fill="#4c1d95"/>
+  </svg>`,
+
+  // Rank 2: Deep dark sculk guardian with teal sensor antlers & sonic core
+  r2: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Sculk sensor antlers -->
+    <rect x="8" y="2" width="4" height="8" fill="#0d9488"/><rect x="12" y="4" width="4" height="6" fill="#2dd4bf"/>
+    <rect x="14" y="8" width="6" height="4" fill="#0f3d47"/><rect x="9" y="0" width="2" height="2" fill="#99f6e4"/>
+    <rect x="52" y="2" width="4" height="8" fill="#0d9488"/><rect x="48" y="4" width="4" height="6" fill="#2dd4bf"/>
+    <rect x="44" y="8" width="6" height="4" fill="#0f3d47"/><rect x="53" y="0" width="2" height="2" fill="#99f6e4"/>
+    <!-- Head plate -->
+    <rect x="18" y="5" width="28" height="19" fill="#071920"/><rect x="20" y="7" width="24" height="15" fill="#0d2a33"/>
+    <!-- Pale bone crown & wide sculk mouth -->
+    <rect x="22" y="7" width="20" height="3" fill="#94a3b8"/><rect x="24" y="8" width="16" height="2" fill="#cbd5e1"/>
+    <rect x="23" y="13" width="18" height="7" fill="#030b0f"/>
+    <rect x="26" y="15" width="12" height="4" fill="#14b8a6"/><rect x="29" y="16" width="6" height="2" fill="#ccfbf1"/>
+  </svg>`,
+
+  // Rank 3: Heavy forged iron sentinel with brow, climbing vine & red poppy
+  r3: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Red pixel poppy & stem on left -->
+    <rect x="11" y="2" width="6" height="6" fill="#dc2626"/><rect x="13" y="4" width="2" height="2" fill="#fef08a"/>
+    <rect x="13" y="8" width="2" height="8" fill="#16a34a"/>
+    <!-- Forged iron head -->
+    <rect x="19" y="4" width="26" height="20" fill="#94a3b8"/><rect x="21" y="6" width="22" height="16" fill="#cbd5e1"/>
+    <!-- Heavy iron brow & eyes -->
+    <rect x="21" y="10" width="22" height="3" fill="#64748b"/>
+    <rect x="23" y="13" width="4" height="3" fill="#1e293b"/><rect x="24" y="14" width="2" height="2" fill="#ef4444"/>
+    <rect x="37" y="13" width="4" height="3" fill="#1e293b"/><rect x="38" y="14" width="2" height="2" fill="#ef4444"/>
+    <!-- Long iron nose & climbing moss vine -->
+    <rect x="29" y="13" width="6" height="9" fill="#94a3b8"/><rect x="30" y="14" width="4" height="7" fill="#e2e8f0"/>
+    <rect x="41" y="6" width="4" height="6" fill="#4ade80"/><rect x="43" y="12" width="2" height="6" fill="#22c55e"/>
+  </svg>`,
+
+  // Rank 4: Classic green mosaic pixel head with iconic dark eyes & frown
+  r4: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <!-- Mosaic leaf-green head -->
+    <rect x="20" y="2" width="24" height="22" fill="#15803d"/>
+    <rect x="22" y="4" width="20" height="18" fill="#22c55e"/>
+    <rect x="22" y="4" width="5" height="4" fill="#4ade80"/><rect x="35" y="6" width="7" height="4" fill="#16a34a"/>
+    <rect x="24" y="16" width="4" height="4" fill="#86efac"/><rect x="36" y="16" width="4" height="4" fill="#16a34a"/>
+    <!-- Iconic dark pixel face -->
+    <rect x="25" y="8" width="4" height="4" fill="#052e16"/>
+    <rect x="35" y="8" width="4" height="4" fill="#052e16"/>
+    <rect x="29" y="12" width="6" height="4" fill="#052e16"/>
+    <rect x="27" y="14" width="10" height="4" fill="#052e16"/>
+    <rect x="27" y="18" width="3" height="2" fill="#052e16"/><rect x="34" y="18" width="3" height="2" fill="#052e16"/>
+    <!-- Gunpowder spark pixels -->
+    <rect x="13" y="9" width="3" height="3" fill="#86efac"/><rect x="48" y="7" width="3" height="3" fill="#4ade80"/>
+  </svg>`,
+
+  // Rank 5 fallback: Golden rod-ringed flame head
+  r5: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="11" y="6" width="3" height="14" fill="#f59e0b"/><rect x="50" y="6" width="3" height="14" fill="#f59e0b"/>
+    <rect x="12" y="8" width="1" height="10" fill="#fef08a"/><rect x="51" y="8" width="1" height="10" fill="#fef08a"/>
+    <rect x="20" y="4" width="24" height="20" fill="#b45309"/><rect x="22" y="6" width="20" height="16" fill="#fbbf24"/>
+    <rect x="24" y="12" width="4" height="3" fill="#1c1917"/><rect x="36" y="12" width="4" height="3" fill="#1c1917"/>
+    <rect x="25" y="12" width="2" height="2" fill="#fef9c3"/><rect x="37" y="12" width="2" height="2" fill="#fef9c3"/>
+  </svg>`,
+
+  // Rank 6 fallback: Winged sky-azure sprite
+  r6: `<svg class="pv-crew-crest-svg" viewBox="0 0 64 24" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="8" y="6" width="12" height="8" fill="#bae6fd"/><rect x="44" y="6" width="12" height="8" fill="#bae6fd"/>
+    <rect x="21" y="4" width="22" height="20" fill="#0284c7"/><rect x="23" y="6" width="18" height="16" fill="#38bdf8"/>
+    <rect x="26" y="11" width="3" height="5" fill="#ffffff"/><rect x="35" y="11" width="3" height="5" fill="#ffffff"/>
+  </svg>`,
+};
+
 function crewHTML(c) {
   const people = [
     ...TEAM.map(p => ({ ...p })),
-    ...c.roles.filter(r => !TEAM.some(t => t.role === r.role.replace(/s$/, ''))).map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
+    ...c.roles
+      .filter(r => !TEAM.some(t => t.name === r.name && t.role === r.role))
+      .map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
   ];
-  const card = (p, i) => `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''}" style="--i:${i}">
-      <span class="pv-player-tag">${p.tba ? 'Loading…' : 'Player ready'}</span>
-      ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" width="400" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
-      <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
+  const card = (p, i) => {
+    const rank = crewRank(p.role, i);
+    return `
+    <figure class="pv-player ${p.tba ? 'is-tba' : ''}" data-rank="${rank}" style="--i:${i}">
+      <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
+      <div class="pv-player-frame">
+        <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
+        <div class="pv-player-portrait">
+          ${p.photo ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
+          ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
+        </div>
+        <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
+      </div>
     </figure>`;
+  };
   const set = people.map(card).join('');
   return `
   <section class="pv-sec pv-crew" id="crew" data-sect="crew">
-    <div class="pv-wrap">${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.')}</div>
+    <div class="pv-crew-wrap-bg" aria-hidden="true">
+      <div class="pv-crew-bg">
+        <div class="pv-crew-media"></div>
+        <div class="pv-crew-glow"></div>
+        <canvas class="pv-crew-fx"></canvas>
+        <div class="pv-crew-shade"></div>
+      </div>
+    </div>
+    <div class="pv-wrap pv-crew-inner">
+      ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head')}
+    </div>
     <div class="pv-film">
       ${slot('crew', 'ride', 'right', 'data-travel="fly"')}
       <div class="pv-film-strip" role="list" aria-label="Organising team"><div class="pv-film-track">${set}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}${set.replace(/<figure /g, '<figure aria-hidden="true" ')}</div></div>
