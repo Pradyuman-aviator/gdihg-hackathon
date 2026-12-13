@@ -17,7 +17,8 @@
 // shown while the hero is on screen). Mining a found letter replays the effect
 // without counting it again.
 //
-// The ending: when the ninth relic is found, once that letter has rebuilt,
+// The ending: when the ninth relic is found (or any letter is mined again once
+// all nine are), once that letter has rebuilt,
 // ./ending.js is imported and its startEnding(ctx) (or default export) is
 // called with ctx = { logo, hero, h1, relics, found, inventory, href, reduced,
 // lite }: relics[i] = { i, ch, name, icon (CSS url) }, inventory = { el, slots,
@@ -216,7 +217,8 @@ function setup(logo, hero) {
   function relic(i) {
     const fresh = !found.has(i), bar = inventory();   // the slot fills when the relic lands
     if (fresh) { found.add(i); save(); }
-    if (found.size === 9 && fresh) pendingEnd = i;
+    // The ninth relic, or any mine once all nine are found, plays the ending.
+    if (found.size === 9) pendingEnd = i;
     else if (fresh) toast(i);
     if (reduced) return fill(i, fresh);
     const el = document.createElement('span');

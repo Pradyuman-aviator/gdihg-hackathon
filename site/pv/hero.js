@@ -116,9 +116,12 @@ function initSnow(hero) {
   const ro = new ResizeObserver(resize);
   ro.observe(bg);
 
+  // The secret ending (ending.js) holds the snow still while it plays.
+  let still = false;
+  (window.__pv ??= {}).snow = { pause(on) { still = !!on; } };
   let elapsed = 0;
   const stop = onFrame(dt => {
-    if (document.hidden || state.y > h + 80) return false;
+    if (still || document.hidden || state.y > h + 80) return false;
     elapsed += dt;
     // Smooth, organic mountain wind gusts blowing left-to-right with gentle swirl.
     const gust = 46 + Math.sin(elapsed * 0.42) * 26 + Math.sin(elapsed * 1.12) * 11;

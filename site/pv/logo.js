@@ -377,7 +377,7 @@ export function initLogo(hero) {
         L.el.classList.toggle('is-hot', i >= 0 && k === i);
         L.el.classList.toggle('is-near', i >= 0 && Math.abs(k - i) === 1);
       }
-      if (i >= 0) { detail(); shake(letters[i]); }
+      if (i >= 0 && !letters[i].held) { detail(); shake(letters[i]); }
     }
     fire('hover', i, prev);
   }
