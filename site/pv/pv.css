@@ -1694,6 +1694,238 @@ body.pv-in-void .pv-progress i {
   pointer-events: none;
 }
 
+/* ---------- Hold to mine (mine.js) ---------- */
+.pv-wordmark.pv-mining {
+  cursor: none !important;
+}
+
+/* Diamond light leaking out around a deeply cracked letter. */
+.pv-glyph::before {
+  content: "";
+  position: absolute;
+  inset: -22% -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(125, 249, 255, .7), rgba(34, 211, 238, .24) 58%, transparent);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+/* Pixel cracks over a face being mined (a tile repeated, one image per stage). */
+.pv-break {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+/* Light leaking through: brighter than the hover's crack glow. */
+.pv-glyph.is-leak .pv-glyph-face::after {
+  background: radial-gradient(closest-side, rgba(224, 253, 255, .8), rgba(34, 211, 238, .38) 60%, transparent);
+}
+
+.pv-glyph.is-leak::before,
+.pv-glyph.is-mining .pv-glyph-edge {
+  opacity: 1;
+}
+
+.pv-glyph.is-broken {
+  opacity: 0;
+}
+
+/* The swinging pickaxe at the pointer: its head strikes the point, it turns on its handle end. */
+.pv-pick {
+  position: fixed;
+  z-index: 51;
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin: -18px 0 0 -5px;
+  background: center / 100% 100% no-repeat;
+  transform-origin: 94% 94%;
+  pointer-events: none;
+}
+
+.pv-pick.is-on {
+  display: block;
+  animation: pv-swing .25s linear infinite;
+}
+
+/* A relic rising from its broken letter. */
+.pv-relic {
+  position: fixed;
+  z-index: 51;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.pv-relic::before {
+  content: "";
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(207, 250, 254, .6), rgba(34, 211, 238, .2) 55%, transparent);
+}
+
+.pv-relic i,
+.pv-inv-slot i {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+}
+
+.pv-relic i {
+  animation: pv-bob .45s ease-in-out infinite alternate;
+}
+
+/* The relic hotbar: bottom centre while the hero is on screen. */
+.pv-inv {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 10px);
+  transition: opacity .35s, transform .35s, visibility 0s .35s;
+  pointer-events: none;
+}
+
+.pv-inv.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+.pv-inv-name {
+  font: 700 11px/1 'Silkscreen', 'Press Start 2P', monospace;
+  letter-spacing: .04em;
+  color: #f8fafc;
+  text-shadow: 1px 1px 0 #0b0b0b;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.pv-inv-name.is-on {
+  opacity: 1;
+}
+
+.pv-inv-bar {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  background: rgba(10, 12, 16, .8);
+  border: 2px solid #050608;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 18px rgba(0, 0, 0, .45);
+}
+
+.pv-inv-slot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  background: #1d2128;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .55), inset -2px -2px 0 rgba(255, 255, 255, .07);
+}
+
+.pv-inv-slot i {
+  inset: 5px;
+}
+
+.pv-inv-slot.is-new {
+  box-shadow: inset 0 0 0 2px #67e8f9, inset 0 0 10px rgba(103, 232, 249, .45);
+}
+
+/* The hotbar takes the place of the scroll cue on wide screens. */
+@media (min-width: 761px) {
+  .pv-hero.pv-inv-on .pv-cue {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 560px) {
+  .pv-inv-slot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pv-inv-slot i {
+    inset: 4px;
+  }
+
+  .pv-pick,
+  .pv-relic {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-glyph.is-leak .pv-glyph-face::after {
+    animation: pv-leak .3s ease-in-out infinite alternate;
+  }
+}
+
+/* Reduced motion: every stage changes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .pv-glyph::before,
+  .pv-glyph-edge,
+  .pv-crack,
+  .pv-glyph-face::after,
+  .pv-inv,
+  .pv-inv-name {
+    transition: none;
+  }
+}
+
+/* The advancement toast shows the relic found. */
+.achievement-toast--relic .achievement-toast-badge {
+  background-position: center;
+  background-size: 26px 26px;
+  background-repeat: no-repeat;
+}
+
+.achievement-toast--relic .achievement-toast-badge::before {
+  content: none;
+}
+
+@keyframes pv-swing {
+  0%, 100% {
+    transform: rotate(36deg);
+  }
+
+  56% {
+    transform: rotate(-6deg);
+  }
+
+  68% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pv-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pv-leak {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 /* The glow under the island breathes. */
 .pv-wordmark::before {
   content: "";

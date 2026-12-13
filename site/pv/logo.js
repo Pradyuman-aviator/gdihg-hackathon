@@ -32,7 +32,8 @@
 //                          the band of letters counts, so gaps never flicker.
 //   rect(i) / toClient(x, y) letter box / point in client px (letters at rest).
 //   hover(i)               set the hovered letter, -1 for none.
-//   hold(i, on)            freeze letter i: hover no longer changes its classes.
+//   hold(i, on)            freeze letter i: hover no longer changes its classes;
+//                          on release they follow the hovered letter again.
 //   crack(i, level)        0..3: tiny cracks, spreading, light leaking through.
 //   emit(kind, at, n, o)   particles on the shared canvas. kind: 'snow',
 //                          'debris', 'chip', 'spark' or 'shard' (stone from the
@@ -45,6 +46,9 @@
 //   pixelArt(rows, palette, scale) CSS url() of crisp pixel art.
 //   busy()                 true while the lean or particles hold a frame callback.
 //   reduced, lite          motion settings in force.
+//   down                   the pointer pressed on the logo, { id, type, x, y }, or null.
+// Hold to mine and the relic hunt live in mine.js, loaded in a quiet moment
+// after the cut or on the first press.
 import { onFrame, onLite, reduced, whenQuiet } from './scroll.js';
 
 const W = 1480, H = W / 3;
@@ -73,6 +77,7 @@ export function pixelArt(rows, pal, scale = 1) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+export const pickaxeArt = (scale = 1) => pixelArt(PICKAXE, { o: '#14171f', h: '#e9fcff', m: '#5fd3ea', d: '#23809a', w: '#b47a45', W: '#6b4322' }, scale);
 const PICKAXE = [
   '......oooo......', '....oohhhho.....', '...ohhmmmmmo....', '..ohhmddooo.....',
   '.ohhmdoo........', '.ohmdoWo........', 'ohmdoowWo.......', 'ohmdo.owWo......',
@@ -196,7 +201,7 @@ export function initLogo(hero) {
     letters, reduced, pixelArt,
     get lite() { return lite; },
     ready: new Promise(r => { readyResolve = r; }),
-    letterAt, rect, toClient, hover, hold, crack, emit, spawn,
+    letterAt, rect, toClient, hover, hold, crack, emit, spawn, down: null,
     canSparkle: () => true,
     busy: () => !!(tilt.stop || stopP),
     on(name, fn) { (listeners[name] ??= new Set()).add(fn); return () => listeners[name].delete(fn); },
@@ -316,7 +321,7 @@ export function initLogo(hero) {
     spark = document.createElement('i');
     spark.className = 'pv-sparkle';
     spark.style.backgroundImage = `${pixelArt(SPARK, { a: 'rgba(103,232,249,.45)', b: '#67e8f9', c: '#cffafe', w: '#fff' })}, radial-gradient(closest-side, rgba(103,232,249,.5), transparent)`;
-    if (fine) h1.style.cursor = `${pixelArt(PICKAXE, { o: '#14171f', h: '#e9fcff', m: '#5fd3ea', d: '#23809a', w: '#b47a45', W: '#6b4322' }, 2)} 6 6, pointer`;
+    if (fine) h1.style.cursor = `${pickaxeArt(2)} 6 6, pointer`;
     h1.classList.add('pv-alive');
     if (img.complete && img.naturalWidth) img.decode().catch(() => {}).then(cutLetters);
     else img.addEventListener('load', () => img.decode().catch(() => {}).then(cutLetters), { once: true });
@@ -376,7 +381,13 @@ export function initLogo(hero) {
     }
     fire('hover', i, prev);
   }
-  function hold(i, on) { letters[i].held = !!on; }
+  function hold(i, on) {
+    const L = letters[i];
+    L.held = !!on;
+    if (on || !L.el) return;
+    L.el.classList.toggle('is-hot', hot === i);
+    L.el.classList.toggle('is-near', hot >= 0 && Math.abs(hot - i) === 1);
+  }
   function crack(i, level) {
     detail();
     const L = letters[i];
@@ -444,14 +455,24 @@ export function initLogo(hero) {
     addEventListener('scroll', () => { if (hot >= 0 || tilt.tp) relax(false); }, { passive: true });
   }
   h1.addEventListener('pointerdown', e => {
+    api.down = { id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY };
+    loadMine();
     if (e.pointerType !== 'touch') return;
     wake();
     detail();
     hover(letterAt(e.clientX, e.clientY));
   }, { passive: true });
   for (const type of ['pointerup', 'pointercancel']) {
+    addEventListener(type, e => { if (e.pointerId === api.down?.id) api.down = null; }, { passive: true });
     h1.addEventListener(type, e => { if (e.pointerType === 'touch') hover(-1); }, { passive: true });
   }
+
+  // Hold to mine (mine.js): loaded once the letters are cut and the page is quiet.
+  let mine = null;
+  function loadMine() {
+    mine ??= import('./mine.js').then(m => m.initMine(api, hero)).catch(() => { mine = null; });
+  }
+  api.ready.then(() => whenQuiet(loadMine));
 
   // ---------- Particles: one canvas over the wordmark, drawn while any live ----------
   const pool = [];
