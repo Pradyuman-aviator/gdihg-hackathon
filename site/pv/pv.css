@@ -1292,14 +1292,95 @@ body.pv-in-void .pv-progress i {
   }
 }
 
-/* Slow devices and reduced motion keep the painted cape alone. */
-html.pv-lite .pv-hero-art {
+/* The diamond sword's enchantment glow breathes, and every few seconds a glint runs
+   from the hilt to the tip. Both boxes are centred on the painted blade and turned
+   to its angle; soft edges come from the gradients, and only opacity and transforms
+   animate, so the compositor does all the work. */
+.pv-hero-glow,
+.pv-hero-glint {
+  position: absolute;
+  left: 27.3377%;
+  top: 66.0323%;
+  translate: -50% -50%;
+  rotate: 27deg;
+}
+
+.pv-hero-glow {
+  width: 7.1429%;
+  height: 5.3057%;
+  background: radial-gradient(closest-side, rgba(170, 253, 247, .7), rgba(80, 222, 226, .34) 42%, rgba(60, 210, 220, .1) 72%, transparent);
+  opacity: .55;
+  animation: pv-sword-glow 3.2s ease-in-out infinite alternate;
+}
+
+.pv-hero-glint {
+  width: 3.8961%;
+  height: 1.4994%;
+  overflow: hidden;
+}
+
+.pv-hero-glint::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  background: radial-gradient(closest-side, #fff, rgba(235, 255, 252, .85) 30%, rgba(180, 250, 245, .35) 65%, transparent);
+  opacity: 0;
+  animation: pv-sword-glint 5.6s ease-in-out infinite;
+}
+
+@keyframes pv-sword-glow {
+  from {
+    opacity: .4;
+    transform: scale(.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* The sweep takes the first fifth of the loop; the rest is the pause between glints. */
+@keyframes pv-sword-glint {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  16% {
+    opacity: 1;
+  }
+
+  21%,
+  100% {
+    opacity: 0;
+    transform: translateX(333%);
+  }
+}
+
+/* Slow devices and reduced motion keep the painted cape alone; the sword's glow is
+   compositor-only and stays, without moving when motion is reduced. */
+html.pv-lite .pv-hero-art::before,
+html.pv-lite .pv-hero-cape {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pv-hero-art {
+  .pv-hero-art::before,
+  .pv-hero-cape,
+  .pv-hero-glint {
     display: none;
+  }
+
+  .pv-hero-glow {
+    animation: none;
   }
 }
 
@@ -2301,6 +2382,23 @@ html.pv-lite .pv-hero-art {
   .pv-hero-art::before,
   .pv-hero-cape::before {
     background-image: url("../../assets/hero-cape-mobile.webp");
+  }
+
+  .pv-hero-glow,
+  .pv-hero-glint {
+    left: 38.8272%;
+    top: 66.1779%;
+    rotate: 30deg;
+  }
+
+  .pv-hero-glow {
+    width: 14.8148%;
+    height: 3.6136%;
+  }
+
+  .pv-hero-glint {
+    width: 7.4074%;
+    height: .7644%;
   }
 }
 
@@ -6638,7 +6736,9 @@ html.pv-lite .pv-hero-art {
 .pv-off .pv-bldg-torch,
 .pv-off .pv-bldg-lantern,
 .pv-off .pv-hero-cape,
-.pv-off .pv-hero-cape::before {
+.pv-off .pv-hero-cape::before,
+.pv-off .pv-hero-glow,
+.pv-off .pv-hero-glint::before {
   animation-play-state: paused !important;
 }
 
