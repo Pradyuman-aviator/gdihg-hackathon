@@ -246,17 +246,18 @@ body.pv-on [data-to] {
 
 .pv-partners {
   background:
-    radial-gradient(56% 54% at 22% 45%, rgba(46, 204, 113, .10), transparent 72%),
-    radial-gradient(48% 48% at 82% 52%, rgba(173, 191, 150, .09), transparent 72%),
+    radial-gradient(56% 40% at 22% 45%, rgba(46, 204, 113, .10), transparent 72%),
+    radial-gradient(48% 42% at 82% 52%, rgba(173, 191, 150, .09), transparent 72%),
     linear-gradient(180deg, transparent 0%, rgba(21, 32, 24, .52) 20%, rgba(20, 30, 23, .48) 80%, transparent 100%);
 }
 
 .pv-awards {
   background:
-    radial-gradient(64% 34% at 50% 24%, rgba(255, 209, 102, .12), transparent 72%),
-    radial-gradient(54% 28% at 26% 74%, rgba(155, 93, 229, .11), transparent 72%),
-    radial-gradient(52% 28% at 76% 80%, rgba(79, 209, 197, .09), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(32, 27, 21, .56) 12%, rgba(26, 22, 30, .52) 78%, transparent 100%);
+    radial-gradient(56% 18% at 50% 20%, rgba(46, 204, 113, .08), transparent 72%),
+    radial-gradient(60% 24% at 50% 34%, rgba(255, 209, 102, .08), transparent 72%),
+    radial-gradient(52% 22% at 26% 68%, rgba(155, 93, 229, .09), transparent 72%),
+    radial-gradient(50% 20% at 74% 72%, rgba(79, 209, 197, .10), transparent 72%),
+    linear-gradient(180deg, transparent 0%, rgba(20, 30, 23, .44) 10%, rgba(17, 22, 18, .48) 34%, rgba(18, 22, 26, .48) 68%, rgba(20, 23, 32, .42) 88%, transparent 100%);
 }
 
 .pv-crew {
@@ -345,6 +346,8 @@ body.pv-on [data-to] {
 #timeline::after,
 #partners::before,
 #partners::after,
+#awards::before,
+#awards::after,
 #crew::before,
 #crew::after,
 #past::before,
@@ -4670,43 +4673,39 @@ html.pv-lite .pv-hero-dragon {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
+/* Keep adjacent Sponsors foregrounds cleanly above the extended Prizes backdrop overlap. */
+.pv-partners > .pv-wrap,
+.pv-partners > .pv-ticker {
+  position: relative;
+  z-index: 2;
+}
+
 /* ---------- Prizes (Ancient Minecraft Treasure Vault) ---------- */
 .pv-awards {
   position: relative;
+  overflow: visible;
   padding: 0 0 clamp(70px, 10vh, 120px);
 }
 
-.pv-awards::before {
-  background: linear-gradient(90deg, transparent, rgba(255, 209, 102, .6), rgba(52, 211, 153, .65), rgba(255, 209, 102, .6), transparent);
-}
-
+/* Extend the cave backdrop into adjacent sections with a smooth vertical mask
+   matching Hero -> About and Timeline so the vault flows seamlessly across the page. */
 .pv-awards-wrap-bg {
   position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.pv-awards-wrap-bg::before,
-.pv-awards-wrap-bg::after {
-  content: "";
-  position: absolute;
+  top: -240px;
   left: 0;
   right: 0;
-  z-index: 4;
+  bottom: -200px;
+  z-index: 0;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 3%, rgba(0, 0, 0, .55) 6.5%, rgba(0, 0, 0, .88) 10%, #000 13.5%, #000 84%, rgba(0, 0, 0, .76) 89%, rgba(0, 0, 0, .4) 94%, rgba(0, 0, 0, .12) 97.5%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .18) 3%, rgba(0, 0, 0, .55) 6.5%, rgba(0, 0, 0, .88) 10%, #000 13.5%, #000 84%, rgba(0, 0, 0, .76) 89%, rgba(0, 0, 0, .4) 94%, rgba(0, 0, 0, .12) 97.5%, transparent 100%);
 }
 
-.pv-awards-wrap-bg::before {
-  top: 0;
-  height: 220px;
-  background: linear-gradient(180deg, var(--bg) 0%, rgba(24, 27, 23, .68) 44%, transparent 100%);
-}
-
-.pv-awards-wrap-bg::after {
-  bottom: 0;
-  height: 240px;
-  background: linear-gradient(180deg, transparent 0%, rgba(24, 27, 23, .7) 56%, var(--bg) 100%);
+@media (max-width: 760px) {
+  .pv-awards-wrap-bg {
+    top: -150px;
+    bottom: -140px;
+  }
 }
 
 .pv-awards-bg {
@@ -4726,6 +4725,7 @@ html.pv-lite .pv-hero-dragon {
   transform-origin: 50% 42%;
   will-change: transform;
   transform: scale(calc(1.02 + var(--awards-p, 0) * .05)) translate3d(0, calc((var(--awards-p, .5) - .5) * -22px), 0);
+  filter: brightness(.80) contrast(1.08) saturate(1.04);
 }
 
 @media (max-aspect-ratio: 4/5),
@@ -4773,8 +4773,8 @@ html.pv-lite .pv-hero-dragon {
   inset: 0;
   z-index: 3;
   background:
-    radial-gradient(ellipse 64% 56% at 50% 50%, rgba(12, 15, 12, .56), rgba(12, 15, 12, .32) 66%, rgba(10, 12, 10, .62) 100%),
-    linear-gradient(180deg, rgba(16, 20, 16, .48) 0%, transparent 18%, transparent 78%, rgba(16, 20, 16, .62) 100%);
+    radial-gradient(ellipse 66% 58% at 50% 48%, rgba(12, 17, 14, .48), rgba(12, 16, 14, .34) 64%, rgba(14, 21, 17, .68) 100%),
+    linear-gradient(180deg, rgba(16, 26, 20, .64) 0%, rgba(14, 21, 17, .18) 24%, transparent 38%, rgba(16, 18, 24, .18) 72%, rgba(20, 23, 32, .74) 100%);
 }
 
 .pv-awards-pin {
@@ -4784,11 +4784,6 @@ html.pv-lite .pv-hero-dragon {
 }
 
 @media (min-width: 900px) and (min-height: 560px) {
-
-  .pv-awards::before,
-  .pv-awards::after {
-    content: none;
-  }
 
   .pv-awards-pin .pv-stage {
     justify-content: flex-start;
