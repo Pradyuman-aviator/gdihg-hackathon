@@ -8,7 +8,7 @@ export const TEAM = [
   { name: 'Harsh Bhushan Pathak', role: 'Lead', photo: 'assets/team/harsh-bhushan-pathak.webp' },
   { name: 'Divyansh Jamwal', role: 'Co-Lead', photo: 'assets/team/divyansh-jamwal.webp' },
   { name: 'Daksh', role: 'Co-Lead', photo: 'assets/team/daksh.webp' },
-  { name: 'Parthivi Pradhan', role: 'Student Coordinator' },
+  { name: 'Parthivi Pradhan', role: 'Student Coordinator', photo: 'assets/team/parthivi-pradhan.webp' },
   { name: 'Prashant Bahuguna', role: 'Web Dev Lead', photo: 'assets/team/prashant-bahuguna.webp' },
   { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: 'assets/team/saurabh-chauhan.webp' },
   { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: 'assets/team/omanshi-rajpurohit.webp' },

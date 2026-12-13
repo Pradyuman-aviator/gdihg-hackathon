@@ -1050,6 +1050,134 @@ const TRACK_ICONS = [
 ];
 const trackIcon = title => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACK_ICONS.find(([re]) => re.test(title))[1]}</svg>`;
 
+const TRACK_BIOME_KEYS = ['frost', 'void', 'sky', 'woodland'];
+
+// Layered voxel diorama art headers + matching stone trim & corner lantern/crystal per track biome.
+const TRACK_SCENES = {
+  frost: `<svg class="pv-quest-svg" viewBox="0 0 260 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="trFrostSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06162c"/><stop offset=".55" stop-color="#0d2b4e"/><stop offset="1" stop-color="#143d63"/></linearGradient>
+      <radialGradient id="trFrostGlow" cx=".52" cy=".58" r=".42"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".85"/><stop offset=".55" stop-color="#0284c7" stop-opacity=".28"/><stop offset="1" stop-color="#0284c7" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="260" height="116" fill="url(#trFrostSky)"/>
+    <!-- Aurora & snowy mountains -->
+    <polygon points="0,84 36,44 68,68 102,38 140,66 176,34 218,62 260,42 260,116 0,116" fill="#09213c"/>
+    <polygon points="102,38 114,48 94,48" fill="#bae6fd"/><polygon points="176,34 190,46 164,46" fill="#bae6fd"/>
+    <ellipse cx="136" cy="64" rx="84" ry="42" fill="url(#trFrostGlow)"/>
+    <!-- Ice pine silhouettes -->
+    <g fill="#081b31"><rect x="18" y="64" width="12" height="32"/><rect x="14" y="74" width="20" height="18"/><rect x="34" y="72" width="10" height="24"/><rect x="218" y="62" width="14" height="34"/><rect x="214" y="72" width="22" height="20"/><rect x="238" y="70" width="10" height="26"/></g>
+    <!-- Frost AI Citadel -->
+    <g shape-rendering="crispEdges">
+      <rect x="88" y="54" width="84" height="46" fill="#0c2846"/>
+      <rect x="92" y="38" width="16" height="62" fill="#123a63"/><rect x="90" y="34" width="6" height="6" fill="#7dd3fc"/><rect x="102" y="34" width="6" height="6" fill="#7dd3fc"/>
+      <rect x="152" y="38" width="16" height="62" fill="#123a63"/><rect x="150" y="34" width="6" height="6" fill="#7dd3fc"/><rect x="162" y="34" width="6" height="6" fill="#7dd3fc"/>
+      <rect x="112" y="24" width="36" height="76" fill="#154778"/>
+      <rect x="120" y="14" width="20" height="12" fill="#1e5c96"/><rect x="126" y="8" width="8" height="8" fill="#bae6fd"/>
+      <!-- Glowing Ice Windows & Core -->
+      <rect x="124" y="36" width="12" height="16" fill="#0ea5e9"/><rect x="126" y="38" width="8" height="12" fill="#e0f2fe"/>
+      <rect x="97" y="48" width="6" height="10" fill="#7dd3fc"/><rect x="157" y="48" width="6" height="10" fill="#7dd3fc"/>
+      <rect x="122" y="66" width="16" height="28" fill="#071a2f"/><rect x="126" y="70" width="8" height="20" fill="#38bdf8"/>
+      <!-- Snowy ground -->
+      <rect x="0" y="94" width="260" height="22" fill="#0f2f4d"/>
+      <rect x="0" y="92" width="260" height="4" fill="#7dd3fc" opacity=".65"/>
+      <!-- Frost stars / particles -->
+      <rect x="52" y="22" width="3" height="3" fill="#bae6fd"/><rect x="196" y="20" width="3" height="3" fill="#e0f2fe"/><rect x="74" y="54" width="2" height="2" fill="#7dd3fc"/><rect x="184" y="58" width="2" height="2" fill="#bae6fd"/>
+    </g>
+  </svg>`,
+
+  void: `<svg class="pv-quest-svg" viewBox="0 0 260 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="trVoidSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d061c"/><stop offset=".6" stop-color="#1e1038"/><stop offset="1" stop-color="#2b144d"/></linearGradient>
+      <radialGradient id="trPortalGlow" cx=".5" cy=".58" r=".42"><stop offset="0" stop-color="#e879f9" stop-opacity=".95"/><stop offset=".45" stop-color="#9333ea" stop-opacity=".48"/><stop offset="1" stop-color="#581c87" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="260" height="116" fill="url(#trVoidSky)"/>
+    <polygon points="0,88 42,50 84,72 130,44 178,70 220,46 260,76 260,116 0,116" fill="#140b29"/>
+    <ellipse cx="130" cy="66" rx="74" ry="44" fill="url(#trPortalGlow)"/>
+    <g shape-rendering="crispEdges">
+      <!-- Obsidian side pillars -->
+      <rect x="46" y="42" width="14" height="58" fill="#160f24"/><rect x="48" y="46" width="4" height="8" fill="#9333ea"/>
+      <rect x="200" y="44" width="14" height="56" fill="#160f24"/><rect x="206" y="50" width="4" height="8" fill="#a855f7"/>
+      <!-- Ruined Nether Portal Gate -->
+      <rect x="94" y="24" width="72" height="72" fill="#12091c"/>
+      <rect x="98" y="28" width="64" height="64" fill="#2e1065"/>
+      <rect x="104" y="34" width="52" height="58" fill="#a855f7"/>
+      <rect x="110" y="40" width="40" height="52" fill="#e879f9" opacity=".88"/>
+      <rect x="118" y="48" width="24" height="36" fill="#fae8ff" opacity=".65"/>
+      <!-- Portal frame highlights & stone steps -->
+      <rect x="94" y="24" width="12" height="6" fill="#c084fc"/><rect x="154" y="24" width="12" height="6" fill="#c084fc"/>
+      <rect x="82" y="92" width="96" height="8" fill="#1c1230"/><rect x="0" y="98" width="260" height="18" fill="#130a22"/>
+      <!-- Amethyst ground crystals -->
+      <polygon points="24,98 30,82 36,98" fill="#c084fc"/><polygon points="222,98 228,80 236,98" fill="#a855f7"/>
+      <rect x="68" y="24" width="3" height="3" fill="#f0abfc"/><rect x="186" y="26" width="3" height="3" fill="#e879f9"/><rect x="78" y="64" width="2" height="2" fill="#fae8ff"/>
+    </g>
+  </svg>`,
+
+  sky: `<svg class="pv-quest-svg" viewBox="0 0 260 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="trSkyBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28160c"/><stop offset=".52" stop-color="#7c3312"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+      <radialGradient id="trSunGlow" cx=".5" cy=".42" r=".48"><stop offset="0" stop-color="#fef08a" stop-opacity=".95"/><stop offset=".5" stop-color="#f59e0b" stop-opacity=".38"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="260" height="116" fill="url(#trSkyBg)"/>
+    <ellipse cx="130" cy="48" rx="88" ry="44" fill="url(#trSunGlow)"/>
+    <polygon points="0,98 48,74 102,90 162,70 218,88 260,72 260,116 0,116" fill="#451a03" opacity=".7"/>
+    <g shape-rendering="crispEdges">
+      <!-- Horizon clouds -->
+      <rect x="18" y="34" width="40" height="8" fill="#fb923c" opacity=".55"/><rect x="198" y="28" width="44" height="8" fill="#fdba74" opacity=".5"/>
+      <!-- Floating Voxel Sky Island -->
+      <rect x="72" y="64" width="116" height="10" fill="#4d7c0f"/><rect x="70" y="62" width="120" height="4" fill="#84cc16"/>
+      <rect x="80" y="74" width="100" height="12" fill="#57534e"/>
+      <rect x="94" y="86" width="72" height="10" fill="#44403c"/>
+      <rect x="112" y="96" width="36" height="10" fill="#292524"/>
+      <!-- Cascading Waterfall -->
+      <rect x="122" y="68" width="12" height="48" fill="#38bdf8" opacity=".88"/>
+      <rect x="126" y="70" width="4" height="46" fill="#e0f2fe" opacity=".7"/>
+      <!-- Sky Sanctuary Pagoda on island -->
+      <rect x="108" y="42" width="34" height="20" fill="#78350f"/>
+      <rect x="102" y="36" width="46" height="6" fill="#9a3412"/><rect x="110" y="30" width="30" height="6" fill="#c2410c"/>
+      <rect x="120" y="48" width="10" height="10" fill="#fef08a"/>
+      <!-- Bonsai tree on island -->
+      <rect x="158" y="48" width="6" height="14" fill="#451a03"/>
+      <rect x="148" y="36" width="24" height="14" fill="#f59e0b"/><rect x="152" y="32" width="16" height="6" fill="#fbbf24"/>
+      <!-- Fireflies -->
+      <rect x="64" y="46" width="3" height="3" fill="#fef08a"/><rect x="192" y="54" width="3" height="3" fill="#fde047"/>
+    </g>
+  </svg>`,
+
+  woodland: `<svg class="pv-quest-svg" viewBox="0 0 260 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="trWoodSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a12"/><stop offset=".58" stop-color="#113824"/><stop offset="1" stop-color="#1d5233"/></linearGradient>
+      <radialGradient id="trCottageGlow" cx=".5" cy=".62" r=".42"><stop offset="0" stop-color="#fde047" stop-opacity=".75"/><stop offset=".55" stop-color="#22c55e" stop-opacity=".28"/><stop offset="1" stop-color="#15803d" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="260" height="116" fill="url(#trWoodSky)"/>
+    <ellipse cx="130" cy="68" rx="88" ry="44" fill="url(#trCottageGlow)"/>
+    <g shape-rendering="crispEdges">
+      <!-- Pine forest backdrop -->
+      <polygon points="24,96 42,36 60,96" fill="#0b2819"/><polygon points="200,96 220,32 240,96" fill="#0b2819"/>
+      <rect x="14" y="58" width="22" height="38" fill="#133d27"/><rect x="226" y="56" width="22" height="40" fill="#133d27"/>
+      <!-- Cozy Woodland Cottage -->
+      <rect x="150" y="30" width="10" height="22" fill="#44403c"/><rect x="152" y="22" width="6" height="6" fill="#86efac" opacity=".4"/>
+      <rect x="92" y="56" width="76" height="40" fill="#5c3a21"/>
+      <polygon points="84,56 130,28 176,56" fill="#3b2313"/>
+      <polygon points="90,56 130,32 170,56" fill="#4f301a"/>
+      <!-- Glowing cottage door & windows -->
+      <rect x="122" y="68" width="16" height="28" fill="#2b1708"/><rect x="125" y="72" width="10" height="12" fill="#fde047"/>
+      <rect x="100" y="68" width="14" height="14" fill="#facc15"/><rect x="146" y="68" width="14" height="14" fill="#facc15"/>
+      <!-- Lush mossy lawn -->
+      <rect x="0" y="94" width="260" height="22" fill="#143a20"/>
+      <rect x="0" y="92" width="260" height="4" fill="#4ade80" opacity=".55"/>
+      <!-- Emerald fireflies -->
+      <rect x="66" y="42" width="3" height="3" fill="#86efac"/><rect x="190" y="44" width="3" height="3" fill="#4ade80"/><rect x="78" y="72" width="2" height="2" fill="#bef264"/><rect x="178" y="74" width="2" height="2" fill="#86efac"/>
+    </g>
+  </svg>`,
+};
+
+const TRACK_ORNAMENTS = {
+  frost: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><polygon points="12,2 19,9 17,22 7,22 5,9" fill="#0284c7"/><polygon points="12,2 17,9 15,20 9,20 7,9" fill="#38bdf8"/><rect x="10" y="7" width="4" height="9" fill="#e0f2fe"/></svg>`,
+  void: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><polygon points="12,2 19,10 17,22 7,22 5,10" fill="#7e22ce"/><polygon points="12,3 17,10 15,20 9,20 7,10" fill="#c084fc"/><rect x="10" y="8" width="4" height="8" fill="#fae8ff"/></svg>`,
+  sky: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="4" width="10" height="3" fill="#44403c"/><rect x="6" y="7" width="12" height="13" fill="#78350f"/><rect x="8" y="9" width="8" height="9" fill="#f59e0b"/><rect x="10" y="11" width="4" height="5" fill="#fef08a"/><rect x="6" y="20" width="12" height="2" fill="#292524"/></svg>`,
+  woodland: `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="4" width="10" height="3" fill="#292524"/><rect x="6" y="7" width="12" height="13" fill="#14532d"/><rect x="8" y="9" width="8" height="9" fill="#22c55e"/><rect x="10" y="11" width="4" height="5" fill="#dcfce7"/><rect x="6" y="20" width="12" height="2" fill="#143a20"/></svg>`,
+};
+
 function questsHTML(c) {
   return `
   <section class="pv-sec pv-quests pv-pin" id="quests" data-sect="quests">
@@ -1057,23 +1185,31 @@ function questsHTML(c) {
       <div class="pv-wrap pv-quests-head">${head(8, 'Tracks', 'Choose your path', `${c.tracks.length} tracks. Pick one and forge it in a night.`)}
         ${slot('quests', 'glide', 'left', 'data-travel="fly" data-sticky data-hold-end="0.72"')}</div>
       <div class="pv-fan">
-        ${c.tracks.map((t, i) => `
-        <article class="pv-quest" style="--i:${i};--c:${esc(t.color)}" tabindex="0">
+        ${c.tracks.map((t, i) => {
+          const biome = TRACK_BIOME_KEYS[i] || 'frost';
+          return `
+        <article class="pv-quest" data-biome="${biome}" style="--i:${i};--c:${esc(t.color)}" tabindex="0">
           <div class="pv-quest-in">
             <div class="pv-quest-back" aria-hidden="true"><i></i><span>${pad(i + 1)}</span><small>Track</small></div>
             <div class="pv-quest-front">
-              <i class="pv-quest-orb" aria-hidden="true"></i><i class="pv-quest-grid" aria-hidden="true"></i>
-              <div class="pv-quest-top">
-                <span class="pv-quest-icon">${trackIcon(t.title)}</span>
-                <span class="pv-quest-n" aria-hidden="true">${pad(i + 1)}</span>
+              <div class="pv-quest-scene">
+                ${TRACK_SCENES[biome]}
+                <div class="pv-quest-scene-top">
+                  <span class="pv-quest-badge"><span class="pv-quest-icon">${trackIcon(t.title)}</span><b>Track ${pad(i + 1)}</b></span>
+                  <span class="pv-quest-n" aria-hidden="true">${pad(i + 1)}</span>
+                </div>
               </div>
-              <p class="pv-quest-k">Track ${pad(i + 1)} <span>·</span> ${esc(t.tag)}</p>
-              <h3>${esc(t.title)}</h3>
-              <p class="pv-quest-d">${esc(t.text)}</p>
-              <a class="pv-quest-go" href="#contact" data-to="contact" data-track="${esc(t.title)}">Pick this track <b aria-hidden="true">→</b></a>
+              <div class="pv-quest-body">
+                <p class="pv-quest-k">${esc(t.tag)}</p>
+                <h3>${esc(t.title)}</h3>
+                <p class="pv-quest-d">${esc(t.text)}</p>
+                <a class="pv-quest-go" href="#contact" data-to="contact" data-track="${esc(t.title)}">Pick this track <b aria-hidden="true">→</b></a>
+              </div>
+              <span class="pv-quest-gem" aria-hidden="true">${TRACK_ORNAMENTS[biome]}</span>
             </div>
           </div>
-        </article>`).join('')}
+        </article>`;
+        }).join('')}
       </div>
       <div class="pv-quest-dots" aria-hidden="true">${c.tracks.map(() => '<i></i>').join('')}</div>
     </div>

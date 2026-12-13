@@ -222,7 +222,8 @@ body.pv-on [data-to] {
 }
 
 .pv-about .pv-h {
-  text-shadow: 0 2px 0 #132c40;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 #132c40);
 }
 
 .pv-timeline {
@@ -3516,7 +3517,7 @@ html.pv-lite .pv-hero-dragon {
   position: relative;
 }
 
-.pv-about .pv-h,
+.pv-about .pv-h:not([data-split-done]),
 .pv-about .pv-h .pv-ch,
 .pv-about .pv-kicker,
 .pv-about .pv-kicker span,
@@ -3529,6 +3530,10 @@ html.pv-lite .pv-hero-dragon {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
+}
+
+.pv-about .pv-h[data-split-done] {
+  background: none;
 }
 
 .pv-about-grid {
@@ -10823,16 +10828,46 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 }
 
 
-/* ---------- Minecraft quest-board polish ---------- */
-.pv-quests-head .pv-h,
+/* Tracks heading: carved silver stone + glowing emerald "path" matching biome craft art */
+.pv-quests-head .pv-kicker span {
+  background: #14532d;
+  border: 1px solid #4ade80;
+  color: #bbf7d0;
+  box-shadow: 0 0 12px rgba(74, 222, 128, .4);
+}
+
+.pv-quests-head .pv-kicker i {
+  background: linear-gradient(90deg, #4ade80, rgba(74, 222, 128, .15));
+}
+
+.pv-quests-head .pv-h {
+  filter: drop-shadow(0 3px 0 #161d15) drop-shadow(0 6px 0 #090c09);
+}
+
+.pv-quests-head .pv-h .pv-ch {
+  background: linear-gradient(180deg, #f4f7f2 0%, #cbd4c8 62%, #8e9a8c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pv-quests-head .pv-h .pv-w:last-child .pv-ch {
+  background: linear-gradient(180deg, #dcfce7 0%, #4ade80 56%, #16a34a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(74, 222, 128, .48));
+}
+
 .pv-quests-head .pv-sub {
-  text-shadow: 0 2px 14px rgba(0, 0, 0, .82);
+  color: #edf1e6;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .86);
 }
 
 @media (min-width: 900px) {
   .pv-quests-stage {
-    padding-top: clamp(72px, 10vh, 96px);
-    padding-bottom: 16px;
+    padding-top: clamp(70px, 9.5vh, 92px);
+    padding-bottom: 14px;
   }
 
   .pv-quests .pv-head {
@@ -10840,8 +10875,8 @@ html.pv-lite body.pv-on [data-r="scale"].in {
   }
 
   .pv-slot-quests {
-    height: clamp(132px, 21vh, 210px);
-    margin-bottom: 6px;
+    height: clamp(120px, 19vh, 190px);
+    margin-bottom: 4px;
   }
 
   .pv-quests .pv-fan {
@@ -10851,8 +10886,8 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 
   .pv-quests .pv-quest {
     top: 2%;
-    width: clamp(256px, 21.2vw, 294px);
-    height: clamp(362px, 50vh, 404px);
+    width: clamp(248px, 21.2vw, 294px);
+    height: clamp(394px, 55vh, 434px);
   }
 }
 
@@ -10867,96 +10902,120 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 
   .pv-quests .pv-quest {
     top: 1%;
-    height: clamp(354px, 50vh, 382px);
+    height: clamp(378px, 53vh, 404px);
   }
 
-  .pv-quests .pv-quest-front {
-    padding: 15px 17px 14px;
+  .pv-quests .pv-quest-scene {
+    height: 98px;
   }
 
-  .pv-quests .pv-quest-top {
-    margin-bottom: 10px;
-  }
-
-  .pv-quests .pv-quest-icon {
-    width: 42px;
-    height: 42px;
-  }
-
-  .pv-quests .pv-quest-n {
-    font-size: 32px;
+  .pv-quests .pv-quest-body {
+    padding: 9px 15px 12px;
   }
 
   .pv-quests .pv-quest-k {
-    margin: 0 0 8px;
+    margin-bottom: 4px;
   }
 
   .pv-quests .pv-quest h3 {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
+    font-size: 16px;
   }
 
   .pv-quests .pv-quest .pv-quest-d {
-    font-size: 12.6px;
-    line-height: 1.44;
-    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 8px;
   }
 
   .pv-quests .pv-quest-go {
-    min-height: 36px;
+    min-height: 34px;
+    padding: 0 15px;
+    font-size: 12.5px;
   }
+}
+
+/* Biome color & frame tokens per track card */
+.pv-quest[data-biome="frost"] {
+  --qb-accent: #7dd3fc;
+  --qb-glow: #38bdf8;
+  --qb-frame: #3e556c;
+  --qb-trim: #bae6fd;
+  --qb-btn1: #0ea5e9;
+  --qb-btn2: #075985;
+}
+
+.pv-quest[data-biome="void"] {
+  --qb-accent: #e9d5ff;
+  --qb-glow: #a855f7;
+  --qb-frame: #4c3b64;
+  --qb-trim: #86efac;
+  --qb-btn1: #9333ea;
+  --qb-btn2: #4c1d95;
+}
+
+.pv-quest[data-biome="sky"] {
+  --qb-accent: #fde68a;
+  --qb-glow: #f59e0b;
+  --qb-frame: #5d4935;
+  --qb-trim: #84cc16;
+  --qb-btn1: #d97706;
+  --qb-btn2: #78350f;
+}
+
+.pv-quest[data-biome="woodland"] {
+  --qb-accent: #bbf7d0;
+  --qb-glow: #22c55e;
+  --qb-frame: #3a523b;
+  --qb-trim: #4ade80;
+  --qb-btn1: #16a34a;
+  --qb-btn2: #14532d;
 }
 
 .pv-quest-front,
 .pv-quest-back {
-  border-radius: 5px;
+  border-radius: 6px;
 }
 
 .pv-quest-front {
-  padding: 18px 19px 17px;
-  border: 2px solid color-mix(in srgb, var(--c) 66%, #d8d2b7);
+  padding: 0;
+  border: 4px solid var(--qb-frame, #42483f);
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, .075), transparent 42%),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 8px),
-    #252923;
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .016) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .14) 0 2px, transparent 2px 32px),
+    linear-gradient(180deg, #1b1f1c 0%, #121513 100%);
   box-shadow:
-    0 8px 0 rgba(0, 0, 0, .52),
-    0 28px 56px -30px color-mix(in srgb, var(--c) 40%, transparent),
-    inset 3px 3px 0 rgba(255, 255, 255, .12),
-    inset -3px -3px 0 rgba(0, 0, 0, .38);
+    inset 2px 2px 0 rgba(255, 255, 255, .14),
+    inset -2px -2px 0 rgba(0, 0, 0, .55),
+    0 0 0 2px #0b0d0b,
+    0 10px 0 #090b09,
+    0 24px 44px -22px color-mix(in srgb, var(--qb-glow, var(--c)) 45%, transparent);
   transition: border-color .25s ease, box-shadow .25s ease;
 }
 
-.pv-quest-top {
-  margin-bottom: 12px;
-}
-
-.pv-quest-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
-}
-
-.pv-quest-n {
-  font-size: 36px;
-}
-
+/* Frost / moss overhanging pixel rim on card crown */
 .pv-quest-front::after {
   content: "";
   position: absolute;
-  inset: 7px;
-  border: 1px solid color-mix(in srgb, var(--c) 28%, rgba(255, 255, 255, .2));
-  border-radius: 2px;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 5px;
+  z-index: 4;
+  background: repeating-linear-gradient(90deg, var(--qb-trim) 0 14px, transparent 14px 24px, var(--qb-glow) 24px 34px, transparent 34px 48px);
+  opacity: .88;
   pointer-events: none;
 }
 
 .pv-quest:hover .pv-quest-front,
 .pv-quest:focus-visible .pv-quest-front {
-  border-color: color-mix(in srgb, var(--c) 78%, #fff);
+  border-color: color-mix(in srgb, var(--qb-glow) 75%, #fff);
   box-shadow:
-    0 8px 0 rgba(0, 0, 0, .52),
-    0 0 34px -10px color-mix(in srgb, var(--c) 74%, transparent),
-    inset 3px 3px 0 rgba(255, 255, 255, .16),
-    inset -3px -3px 0 rgba(0, 0, 0, .38);
+    inset 2px 2px 0 rgba(255, 255, 255, .24),
+    inset -2px -2px 0 rgba(0, 0, 0, .55),
+    0 0 0 2px #0b0d0b,
+    0 10px 0 #090b09,
+    0 0 36px -8px color-mix(in srgb, var(--qb-glow) 80%, transparent);
 }
 
 .pv-quest:focus-visible .pv-quest-front {
@@ -10964,35 +11023,135 @@ html.pv-lite body.pv-on [data-r="scale"].in {
   outline-offset: 5px;
 }
 
-.pv-quest-k {
-  align-self: flex-start;
-  max-width: 100%;
-  margin: 0 0 10px;
-  padding: 5px 8px;
-  border: 1px solid color-mix(in srgb, var(--c) 58%, rgba(255, 255, 255, .22));
+/* Top Biome Diorama Scene Window */
+.pv-quest-scene {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+  border-bottom: 3px solid #0c0e0c;
+  background: #0d1114;
+}
+
+.pv-quest-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 10, 12, .24) 0%, transparent 45%, rgba(18, 21, 19, .92) 100%);
+  pointer-events: none;
+}
+
+.pv-quest-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform .55s var(--ease);
+}
+
+.pv-quest:hover .pv-quest-svg,
+.pv-quest:focus-visible .pv-quest-svg {
+  transform: scale(1.06);
+}
+
+.pv-quest-scene-top {
+  position: relative;
+  position: absolute;
+  inset: 10px 10px auto 10px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pv-quest-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px 4px 5px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--c) 20%, rgba(13, 16, 13, .92));
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .08), inset -2px -2px 0 rgba(0, 0, 0, .22);
-  color: color-mix(in srgb, var(--c) 48%, #fff);
-  font-size: clamp(8.2px, .68vw, 9.2px);
-  line-height: 1.25;
-  letter-spacing: .04em;
+  background: rgba(11, 14, 18, .88);
+  border: 2px solid color-mix(in srgb, var(--qb-glow) 70%, #fff);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .15), 0 3px 0 rgba(0, 0, 0, .7);
+}
+
+.pv-quest-badge b {
+  font: 700 10.5px/1 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--qb-accent);
+}
+
+.pv-quest-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--qb-btn1), var(--qb-btn2));
+  border: 1px solid color-mix(in srgb, var(--qb-accent) 60%, transparent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.pv-quest-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pv-quest.is-flipped .pv-quest-icon {
+  animation: none;
+}
+
+/* Chiseled Corner Stone Plate (01-04) */
+.pv-quest-n {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b524c 0%, #2e332f 100%);
+  border: 2px solid #121512;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .18), inset -2px -2px 0 rgba(0, 0, 0, .45), 0 3px 0 rgba(0, 0, 0, .75);
+  font: 700 18px/1 var(--f-pixel);
+  letter-spacing: .02em;
+  color: #f3f6ef;
+  -webkit-text-stroke: 0;
+  opacity: 1;
+}
+
+.pv-quest-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 17px 14px;
+}
+
+.pv-quest-k {
+  margin: 0 0 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: 600 9.5px/1.2 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--qb-accent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.pv-quest-k span {
-  margin: 0 3px;
-  color: rgba(255, 255, 255, .6);
-}
-
 .pv-quest h3 {
   max-width: none;
-  min-height: 2.52em;
-  margin: 0 0 8px;
-  font-size: clamp(16.5px, 1.28vw, 20px);
-  line-height: 1.24;
+  min-height: 2.38em;
+  margin: 0 0 7px;
+  font: 700 clamp(16px, 1.24vw, 19px)/1.2 var(--f-pixel);
+  letter-spacing: -.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 0 #090b09;
   text-wrap: balance;
 }
 
@@ -11001,23 +11160,58 @@ html.pv-lite body.pv-on [data-r="scale"].in {
   overflow: visible;
   -webkit-line-clamp: unset;
   margin: 0 0 12px;
-  color: #e2e4d8;
-  font-size: clamp(12.5px, .96vw, 13.8px);
-  line-height: 1.48;
+  color: #d6dbd0;
+  font-size: clamp(12.2px, .9vw, 13.2px);
+  line-height: 1.46;
 }
 
+/* Beveled Minecraft Biome CTA Button */
 .pv-quest-go {
+  align-self: center;
   margin-top: auto;
-  min-height: 38px;
-  padding: 0 13px;
-  font-size: 13px;
-  border-radius: 3px;
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .1), inset -2px -2px 0 rgba(0, 0, 0, .22);
+  min-height: 37px;
+  padding: 0 18px;
+  border-radius: 4px;
+  border: 2px solid color-mix(in srgb, var(--qb-accent) 72%, #fff);
+  background: linear-gradient(180deg, var(--qb-btn1), var(--qb-btn2));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .3),
+    inset 0 -3px 0 rgba(0, 0, 0, .42),
+    0 4px 0 #090b09,
+    0 8px 18px -4px color-mix(in srgb, var(--qb-glow) 55%, transparent);
+  font: 700 13px/1 var(--f-body);
+  color: #ffffff;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .65);
+  transition: transform .2s var(--spring), filter .2s ease;
+}
+
+.pv-quest-go:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--qb-btn1) 82%, #fff), var(--qb-btn1));
+  transform: translateY(-2px);
+}
+
+/* Bottom-right glowing crystal / lantern ornament */
+.pv-quest-gem {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px var(--qb-glow));
+  animation: pv-hearth 2.1s ease-in-out infinite alternate;
+}
+
+.pv-quest-gem svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .pv-quest-back {
-  border-radius: 5px;
-  border: 2px solid color-mix(in srgb, var(--c) 56%, #8b755c);
+  border-radius: 6px;
+  border: 3px solid color-mix(in srgb, var(--qb-glow, var(--c)) 45%, #4a3a2a);
   box-shadow: inset 3px 3px 0 rgba(255, 255, 255, .08), inset -3px -3px 0 rgba(0, 0, 0, .48);
 }
 
@@ -11026,37 +11220,37 @@ html.pv-lite body.pv-on [data-r="scale"].in {
     max-width: 14ch;
   }
 
+  .pv-quests.is-deck .pv-fan {
+    margin-top: 18px;
+  }
+
   .pv-quests.is-deck .pv-quest {
-    width: min(88vw, 400px);
-    height: min(56svh, 396px);
+    width: min(88vw, 384px);
+    height: min(60svh, 424px);
   }
 
-  .pv-quest-front {
-    padding: 18px 18px 16px;
+  .pv-quest-scene {
+    height: 106px;
   }
 
-  .pv-quest-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
+  .pv-quest-body {
+    padding: 10px 15px 14px;
   }
 
   .pv-quest-n {
-    font-size: 34px;
-  }
-
-  .pv-quest-k {
-    margin: 0 0 10px;
-    font-size: 9px;
+    min-width: 34px;
+    height: 30px;
+    font-size: 16px;
   }
 
   .pv-quest h3 {
     min-height: 0;
+    font-size: 17px;
   }
 
   .pv-quest .pv-quest-d {
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 12.6px;
+    line-height: 1.46;
   }
 }
 
