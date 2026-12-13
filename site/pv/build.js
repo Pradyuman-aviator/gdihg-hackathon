@@ -724,7 +724,13 @@ const CREW_CRESTS = {
     <rect x="21" y="4" width="22" height="20" fill="#0284c7"/><rect x="23" y="6" width="18" height="16" fill="#38bdf8"/>
     <rect x="26" y="11" width="3" height="5" fill="#ffffff"/><rect x="35" y="11" width="3" height="5" fill="#ffffff"/>
   </svg>`,
+  // Open Source Lead: the three-headed wither crest image.
+  wither: '<img class="pv-crew-crest-img" src="assets/ui/crew-wither.webp" alt="" width="236" height="93" decoding="async">',
 };
+
+// Extra layers for the wither (boss) card: an aura round the frame and soul
+// sparks rising along its edges. Decorative only; CSS animates them.
+const BOSS_FX = '<span class="pv-boss-aura" aria-hidden="true"></span><span class="pv-boss-souls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 
 function crewHTML(c) {
   const people = [
@@ -734,17 +740,26 @@ function crewHTML(c) {
       .map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
   ];
   const card = (p, i) => {
-    const rank = crewRank(p.role, i);
+    const rank = p.rank || crewRank(p.role, i);
+    const boss = rank === 'wither';
+    const portrait = p.photo
+      ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">`
+      : p.empty
+        ? '<div class="pv-player-slot" aria-hidden="true"></div>'
+        : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`;
     return `
-    <figure class="pv-player ${p.tba ? 'is-tba' : ''}" data-rank="${rank}" style="--i:${i}">
+    <figure class="pv-player ${p.tba ? 'is-tba' : ''} ${p.empty && !p.photo ? 'is-empty-slot' : ''}" data-rank="${rank}" style="--i:${i}">
+      ${boss ? '<span class="pv-boss-halo" aria-hidden="true"></span>' : ''}
       <div class="pv-player-crest" aria-hidden="true">${CREW_CRESTS[rank]}</div>
       <div class="pv-player-frame">
+        ${boss ? BOSS_FX : ''}
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
-          ${p.photo ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
+          ${portrait}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
+        ${boss ? '<span class="pv-boss-bar" aria-hidden="true"><i></i></span>' : ''}
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
       </div>
     </figure>`;

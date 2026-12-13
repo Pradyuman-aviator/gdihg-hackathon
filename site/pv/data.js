@@ -13,6 +13,7 @@ export const TEAM = [
   { name: 'Saurabh Chauhan', role: 'Web Dev Lead', photo: 'assets/team/saurabh-chauhan.webp' },
   { name: 'Omanshi Rajpurohit', role: 'PR and Outreach Lead', photo: 'assets/team/omanshi-rajpurohit.webp' },
   { name: 'Atul Koundal', role: 'Operations Lead', photo: 'assets/team/atul-koundal.webp' },
+  { name: 'Pradyuman Sharma', role: 'Open Source Lead', rank: 'wither', photo: 'assets/team/pradyuman-sharma.webp' },
 ];
 
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its
