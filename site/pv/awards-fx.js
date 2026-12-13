@@ -91,12 +91,18 @@ export function initAwardsFx(sec) {
     return p;
   }
 
+  let beamGrad = null;
   const size = () => {
     const r = canvas.getBoundingClientRect();
     w = Math.max(1, Math.round(r.width));
     h = Math.max(1, Math.round(r.height));
     canvas.width = w;
     canvas.height = h;
+    const cx = w * 0.5;
+    beamGrad = ctx.createLinearGradient(cx, 0, cx, h * 0.85);
+    beamGrad.addColorStop(0, 'rgba(255, 224, 130, 0.12)');
+    beamGrad.addColorStop(0.45, 'rgba(110, 231, 183, 0.055)');
+    beamGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
     const target = mobile ? 34 : 60;
     while (particles.length < target) particles.push(spawnParticle({}, true));
     if (particles.length > target) particles.length = target;
@@ -112,6 +118,7 @@ export function initAwardsFx(sec) {
   io.observe(sec);
 
   function drawSkylightBeam() {
+    if (!beamGrad) return;
     const pulse = 0.78 + Math.sin(t * 1.5) * 0.22;
     const cx = w * 0.5;
     const topW = Math.max(90, w * 0.11);
@@ -119,11 +126,8 @@ export function initAwardsFx(sec) {
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const grad = ctx.createLinearGradient(cx, 0, cx, h * 0.85);
-    grad.addColorStop(0, `rgba(255, 224, 130, ${(0.12 * pulse).toFixed(3)})`);
-    grad.addColorStop(0.45, `rgba(110, 231, 183, ${(0.055 * pulse).toFixed(3)})`);
-    grad.addColorStop(1, 'rgba(255, 209, 102, 0)');
-    ctx.fillStyle = grad;
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = beamGrad;
     ctx.beginPath();
     ctx.moveTo(cx - topW, 0);
     ctx.lineTo(cx + topW, 0);
@@ -175,9 +179,9 @@ export function initAwardsFx(sec) {
   }
 
   const stop = onFrame(dt => {
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden) return false;
     acc += dt;
-    if (acc < 1 / 30) return;
+    if (acc < 1 / 30) return true;
     const step = acc;
     acc = 0;
     t += step;
@@ -185,6 +189,7 @@ export function initAwardsFx(sec) {
     drawSkylightBeam();
     drawOreGlints();
     drawParticles(step);
+    return true;
   });
 
   onLite(() => {

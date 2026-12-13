@@ -153,6 +153,19 @@ export function initContactFx(sec) {
   const bolt = { life: 0, max: 0.34, xFrac: 0.5, seed: 1 };
   const toCanvas = (nx, ny) => [imgRect.x + nx * imgRect.w, imgRect.y + ny * imgRect.h];
 
+  const portalGlow = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(245, 208, 254, 0.36)');
+    grad.addColorStop(0.45, 'rgba(192, 132, 252, 0.24)');
+    grad.addColorStop(1, 'rgba(107, 47, 209, 0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  })();
+
   const drawPortalVortexAndLightning = dt => {
     const cx = imgRect.x + 0.486 * imgRect.w;
     const cy = imgRect.y + 0.335 * imgRect.h;
@@ -160,14 +173,10 @@ export function initContactFx(sec) {
     const ph = 0.275 * imgRect.h;
 
     const pulse = 0.72 + Math.sin(t * 2.6) * 0.28;
-    const grad = ctx.createRadialGradient(cx, cy, pw * 0.08, cx, cy, ph * 0.85);
-    grad.addColorStop(0, `rgba(245, 208, 254, ${0.36 * pulse})`);
-    grad.addColorStop(0.45, `rgba(192, 132, 252, ${0.24 * pulse})`);
-    grad.addColorStop(1, 'rgba(107, 47, 209, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, pw * 1.1, ph * 0.88, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.drawImage(portalGlow, cx - pw * 1.15, cy - ph * 0.92, pw * 2.3, ph * 1.84);
+    ctx.restore();
 
     bolt.life -= dt;
     if (bolt.life <= -0.38 && Math.random() < dt * 2.2) {
@@ -178,10 +187,6 @@ export function initContactFx(sec) {
     if (bolt.life > 0) {
       const k = bolt.life / bolt.max;
       ctx.save();
-      ctx.strokeStyle = `rgba(250, 232, 255, ${(0.88 * k).toFixed(3)})`;
-      ctx.lineWidth = 2.2;
-      ctx.shadowColor = 'rgba(217, 70, 239, 0.95)';
-      ctx.shadowBlur = 12;
       ctx.beginPath();
       let bx = cx + (bolt.xFrac - 0.5) * pw * 0.75;
       const topY = cy - ph * 0.46;
@@ -191,6 +196,11 @@ export function initContactFx(sec) {
         bx += Math.sin(bolt.seed + s * 4.7) * 10;
         ctx.lineTo(bx, topY + (ph * 0.9 * s) / segs);
       }
+      ctx.strokeStyle = `rgba(217, 70, 239, ${(0.36 * k).toFixed(3)})`;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(250, 232, 255, ${(0.88 * k).toFixed(3)})`;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.restore();
     }
@@ -238,9 +248,9 @@ export function initContactFx(sec) {
   };
 
   const stop = onFrame(dt => {
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden) return false;
     acc += dt;
-    if (acc < 1 / 30) return;
+    if (acc < 1 / 30) return true;
     const step = acc;
     acc = 0;
     t += step;
@@ -248,6 +258,7 @@ export function initContactFx(sec) {
     drawPortalVortexAndLightning(step);
     drawLavaStreams(step);
     drawDriftingParticles(step);
+    return true;
   });
 
   onLite(() => {

@@ -38,9 +38,9 @@ export function initEmbers(root) {
   }
   let lastY = 0, acc = 0;
   const stop = onFrame(dt => {
-    if (document.hidden) return;
+    if (document.hidden) return false;
     acc += dt;
-    if (acc < 1 / 32) return;
+    if (acc < 1 / 32) return true;
     dt = acc; acc = 0;
     const scrollDy = state.y - lastY; lastY = state.y;
     ctx.clearRect(0, 0, w, h);
@@ -54,15 +54,15 @@ export function initEmbers(root) {
         ctx.fillStyle = `rgba(170,160,150,${p.a * 0.35})`;
         ctx.fillRect(p.x, p.y, p.r * 1.4, p.r * 1.4);
       } else if (Math.abs(state.vy) > 700) {
-        // Fast scrolling stretches embers into streaks.
-        ctx.strokeStyle = `rgba(${p.c},${p.a * flick})`;
-        ctx.lineWidth = p.r * 1.4;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + Math.max(-60, Math.min(60, state.vy * 0.025 * p.r))); ctx.stroke();
+        ctx.fillStyle = `rgba(${p.c},${p.a * flick})`;
+        const len = Math.max(p.r * 1.5, Math.min(36, Math.abs(state.vy) * 0.025 * p.r));
+        ctx.fillRect(Math.round(p.x), Math.round(p.y - len * 0.5), p.r * 1.4, len);
       } else {
         ctx.fillStyle = `rgba(${p.c},${p.a * flick})`;
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.r * 1.5, p.r * 1.5);
       }
     }
+    return true;
   });
   // Lite mode (scroll.js): a full-screen layer redrawn every frame is the first thing to go.
   onLite(() => { stop(); canvas.remove(); });

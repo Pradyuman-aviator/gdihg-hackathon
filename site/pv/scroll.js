@@ -105,7 +105,7 @@ function tick(now) {
   }
   for (const f of frames) if (f(dt, state) === true) busy = true;
   idle = busy ? 0 : idle + dt;
-  if (idle < 0.5 || frames.size) requestAnimationFrame(tick); else running = false;
+  if (idle < 0.5) requestAnimationFrame(tick); else running = false;
 }
 
 function kick() {
