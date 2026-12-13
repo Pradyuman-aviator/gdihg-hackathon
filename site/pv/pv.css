@@ -1707,6 +1707,8 @@ body.pv-in-void .pv-progress i {
   bottom: -140px;
   z-index: 0;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .14) 5%, rgba(0, 0, 0, .52) 11%, #000 18%, #000 82%, rgba(0, 0, 0, .52) 89%, rgba(0, 0, 0, .14) 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .14) 5%, rgba(0, 0, 0, .52) 11%, #000 18%, #000 82%, rgba(0, 0, 0, .52) 89%, rgba(0, 0, 0, .14) 95%, transparent 100%);
 }
 
 .pv-timeline-bg {
@@ -1743,8 +1745,8 @@ body.pv-in-void .pv-progress i {
   z-index: 2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 68% 58% at 50% 50%, rgba(7, 14, 26, .28), rgba(7, 14, 26, .58) 70%, rgba(7, 13, 22, .84) 100%),
-    linear-gradient(180deg, #0a1929 0%, rgba(8, 20, 38, .48) 18%, transparent 32%, transparent 72%, rgba(14, 22, 21, .68) 88%, #152019 100%);
+    radial-gradient(ellipse 68% 58% at 50% 50%, rgba(7, 14, 26, .24), rgba(7, 14, 26, .52) 70%, rgba(7, 13, 22, .78) 100%),
+    linear-gradient(180deg, rgba(8, 20, 38, .66) 0%, transparent 20%, transparent 78%, rgba(14, 22, 21, .74) 100%);
 }
 
 .pv-timeline-head {
@@ -2724,6 +2726,28 @@ body.pv-in-void .pv-progress i {
   pointer-events: none;
 }
 
+.pv-awards-wrap-bg::before,
+.pv-awards-wrap-bg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pv-awards-wrap-bg::before {
+  top: 0;
+  height: 220px;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(24, 27, 23, .68) 44%, transparent 100%);
+}
+
+.pv-awards-wrap-bg::after {
+  bottom: 0;
+  height: 240px;
+  background: linear-gradient(180deg, transparent 0%, rgba(24, 27, 23, .7) 56%, var(--bg) 100%);
+}
+
 .pv-awards-bg {
   position: sticky;
   top: 0;
@@ -2780,8 +2804,8 @@ body.pv-in-void .pv-progress i {
   inset: 0;
   z-index: 3;
   background:
-    radial-gradient(ellipse 64% 56% at 50% 50%, rgba(12, 15, 12, .62), rgba(12, 15, 12, .38) 66%, rgba(10, 12, 10, .68) 100%),
-    linear-gradient(180deg, #141c17 0%, rgba(16, 20, 16, .48) 14%, transparent 28%, transparent 74%, rgba(16, 20, 16, .66) 88%, #161b20 100%);
+    radial-gradient(ellipse 64% 56% at 50% 50%, rgba(12, 15, 12, .56), rgba(12, 15, 12, .32) 66%, rgba(10, 12, 10, .62) 100%),
+    linear-gradient(180deg, rgba(16, 20, 16, .48) 0%, transparent 18%, transparent 78%, rgba(16, 20, 16, .62) 100%);
 }
 
 .pv-awards-pin {
