@@ -1768,6 +1768,21 @@ html.pv-lite .pv-hero-dragon {
   to { translate: -.6vw 0; }
 }
 
+/* hero.js: snow settled on the countdown and the buttons. Inside .pv-hero-inner,
+   so it moves and fades with them on the compositor; above them, so the caps sit on
+   top. Drawn at 1x in whole pixels and scaled up without smoothing, like blocks.
+   It fades in once the hero's entrance has played. */
+.pv-hero-pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  will-change: transform;
+  animation: pv-fade .6s .9s both;
+}
+
 .pv-hero-inner {
   position: relative;
   width: min(1020px, 100%);
