@@ -770,8 +770,8 @@ body.pv-on [data-split].in .pv-ch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px;
+  gap: 12px;
+  padding: 0 14px;
   transform: translate3d(-50%, 0, 0);
   background:
     linear-gradient(180deg, var(--bar-stone-top), var(--bar-stone-bot)),
@@ -814,10 +814,22 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar.is-top {
-  background:
-    linear-gradient(180deg, rgba(30, 35, 44, .32), rgba(10, 12, 18, .6)),
-    linear-gradient(180deg, var(--bar-tint-top), var(--bar-tint-top)),
-    url("../../assets/ui/deepslate-bricks.webp") left center / 172px 172px repeat;
+  background: rgba(11, 20, 34, .46);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, .18),
+    inset 0 -2px 6px rgba(0, 0, 0, .45),
+    0 14px 28px -12px rgba(0, 0, 0, .65);
+}
+
+.pv-bar.is-top .pv-nav a,
+.pv-bar.is-top .pv-btn-ghost {
+  background: rgba(16, 28, 46, .45);
+}
+
+.pv-bar.is-top .pv-nav a[aria-current="true"] {
+  background: rgba(34, 68, 102, .5);
 }
 
 .pv-bar.is-hidden {
@@ -1195,41 +1207,6 @@ body.pv-on [data-split].in .pv-ch {
     radial-gradient(3px 3px at 24% 26%, rgba(245, 208, 254, .48), transparent),
     radial-gradient(3px 3px at 76% 72%, rgba(94, 234, 212, .45), transparent),
     linear-gradient(180deg, rgba(76, 29, 149, .34), rgba(10, 4, 24, .44) 55%, rgba(20, 184, 166, .16));
-}
-
-/* Ornate vertical gold divider brackets with embedded diamond emerald gemstones. */
-.pv-bar-div {
-  position: relative;
-  z-index: 3;
-  width: 22px;
-  height: calc(var(--bar) + 6px);
-  flex: none;
-  background: url("../../assets/ui/gold-divider.webp") center / contain no-repeat;
-  filter: var(--metal-filter);
-  transition: filter .45s var(--ease);
-}
-
-.pv-bar-div-r {
-  transform: scaleX(-1);
-}
-
-.pv-bar-div::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: radial-gradient(closest-side, var(--div-gem-glow), transparent 72%);
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: pv-gem-pulse 3.6s ease-in-out infinite;
-}
-
-@keyframes pv-gem-pulse {
-  0%, 100% { opacity: .45; transform: translate(-50%, -50%) rotate(45deg) scale(.92); }
-  50% { opacity: .95; transform: translate(-50%, -50%) rotate(45deg) scale(1.16); }
 }
 
 .pv-brand {
@@ -6754,8 +6731,7 @@ body.pv-on [data-split].in .pv-ch {
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1140px) {
-  .pv-nav,
-  .pv-bar-div {
+  .pv-nav {
     display: none;
   }
 

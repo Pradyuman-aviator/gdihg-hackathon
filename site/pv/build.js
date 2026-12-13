@@ -1131,9 +1131,7 @@ function barHTML() {
     <i class="pv-bar-frame" aria-hidden="true"></i>
     <i class="pv-bar-trim" aria-hidden="true"></i>
     <a class="pv-brand" href="#top" data-to="top"><img class="pv-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="38" height="38"><span class="pv-brand-word" data-text="PeakHacks">PeakHacks</span></a>
-    <span class="pv-bar-div pv-bar-div-l" aria-hidden="true"></span>
     <nav class="pv-nav" aria-label="Sections">${links}<i class="pv-nav-ink" aria-hidden="true"></i></nav>
-    <span class="pv-bar-div pv-bar-div-r" aria-hidden="true"></span>
     <div class="pv-bar-end">
       <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><i class="pv-btn-frame" aria-hidden="true"></i><span>Explore 3D</span></a>
       <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><i class="pv-reg-bg" aria-hidden="true"></i><i class="pv-btn-frame" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-t" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-b" aria-hidden="true"></i><i class="pv-reg-sheen" aria-hidden="true"></i>${boltIcon}<span>Register</span></a>
