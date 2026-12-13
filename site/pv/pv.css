@@ -1241,9 +1241,9 @@ body.pv-in-void .pv-progress i {
   pointer-events: none;
   transform-origin: 50% 100%;
   background:
-    radial-gradient(ellipse 50% 34% at 50% 68%, rgba(104, 236, 182, .56), rgba(46, 196, 160, .26) 46%, transparent),
-    radial-gradient(ellipse 50% 50% at 50% 40%, rgba(122, 96, 228, .2), transparent);
-  opacity: .6;
+    radial-gradient(ellipse 50% 34% at 50% 68%, rgba(104, 236, 182, .9), rgba(46, 196, 160, .42) 46%, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 40%, rgba(122, 96, 228, .3), transparent);
+  opacity: .8;
 }
 
 /* Left curtain, where the artwork's aurora hangs lowest. */
@@ -1262,8 +1262,8 @@ body.pv-in-void .pv-progress i {
   width: 40%;
   height: 21%;
   background:
-    radial-gradient(ellipse 50% 36% at 50% 62%, rgba(40, 206, 176, .42), rgba(30, 170, 160, .18) 50%, transparent),
-    radial-gradient(ellipse 50% 50% at 50% 34%, rgba(122, 96, 228, .16), transparent);
+    radial-gradient(ellipse 50% 36% at 50% 62%, rgba(40, 206, 176, .72), rgba(30, 170, 160, .32) 50%, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 34%, rgba(122, 96, 228, .26), transparent);
 }
 
 /* Right curtain, rising towards the top corner. */
@@ -1277,38 +1277,36 @@ body.pv-in-void .pv-progress i {
 
 @media (prefers-reduced-motion: no-preference) {
   .pv-aurora-a {
-    animation: pv-aurora-a 19s ease-in-out -7s infinite alternate;
+    animation: pv-aurora-a 11s ease-in-out -4s infinite alternate;
   }
 
   .pv-aurora-b {
-    animation: pv-aurora-b 27s ease-in-out -16s infinite alternate;
+    animation: pv-aurora-b 16s ease-in-out -9s infinite alternate;
   }
 
   .pv-aurora-c {
-    animation: pv-aurora-c 23s ease-in-out -3s infinite alternate;
+    animation: pv-aurora-c 13s ease-in-out -2s infinite alternate;
   }
 }
 
-/* Slow devices keep the curtains where they are rather than snapping back. */
-html.pv-lite .pv-aurora {
-  animation-play-state: paused;
-}
+/* Lite mode keeps them moving: three composited layers cost the main thread
+   nothing, and lite mode also switches on when a fast machine is briefly busy. */
 
 @keyframes pv-aurora-a {
-  from { transform: translate3d(-5%, 0, 0) rotate(14deg) skewX(-9deg) scale(.94, .86); opacity: .44; }
-  55% { opacity: .86; }
-  to { transform: translate3d(6%, 3%, 0) rotate(12deg) skewX(7deg) scale(1.08, 1.12); opacity: .58; }
+  from { transform: translate3d(-14%, 0, 0) rotate(16deg) skewX(-14deg) scale(.86, .78); opacity: .35; }
+  55% { opacity: 1; }
+  to { transform: translate3d(14%, 5%, 0) rotate(10deg) skewX(12deg) scale(1.16, 1.22); opacity: .6; }
 }
 
 @keyframes pv-aurora-b {
-  from { transform: translate3d(-7%, 0, 0) skewX(6deg) scale(1.06, .9); opacity: .74; }
-  to { transform: translate3d(6%, 4%, 0) skewX(-6deg) scale(.94, 1.14); opacity: .38; }
+  from { transform: translate3d(-12%, 0, 0) skewX(10deg) scale(1.1, .82); opacity: 1; }
+  to { transform: translate3d(12%, 6%, 0) skewX(-10deg) scale(.9, 1.22); opacity: .32; }
 }
 
 @keyframes pv-aurora-c {
-  from { transform: translate3d(5%, 2%, 0) rotate(-8deg) skewX(8deg) scale(1.04, .88); opacity: .4; }
-  45% { opacity: .82; }
-  to { transform: translate3d(-6%, -2%, 0) rotate(-10deg) skewX(-6deg) scale(.96, 1.12); opacity: .52; }
+  from { transform: translate3d(12%, 3%, 0) rotate(-6deg) skewX(12deg) scale(1.08, .8); opacity: .32; }
+  45% { opacity: 1; }
+  to { transform: translate3d(-12%, -3%, 0) rotate(-12deg) skewX(-10deg) scale(.9, 1.2); opacity: .5; }
 }
 
 .pv-hero-inner {
