@@ -138,8 +138,8 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
   });
   const av = buildPlayer(litMat);
 
-  // Base avatar height scaled to match mascot.js crater handoff over the 3x3 End Portal.
-  av.root.scale.setScalar(1.52);
+  // Base avatar height scaled proportionally above the 3x3 End Portal.
+  av.root.scale.setScalar(1.38);
   group.add(av.root);
 
   // Flailing plunge pose matching mascot.js's transition as character drops into the portal.
@@ -165,25 +165,24 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
     avatar: av,
     ready,
     setSkinBitmap: applyBitmap,
-    update(time, progress = 0) {
-      // Handoff window: hidden while mascot.js handles #contact -> #void (progress <= 0.04),
-      // then falls cleanly from mid-air directly DOWN through the portal vortex (0.04 -> 0.44),
-      // hiding cleanly once submerged before "See you inside PeakHacks" emerges.
-      if (!skin.ready || progress <= 0.04 || progress >= 0.45) {
+    update(time, progress = 0, active = true) {
+      // Handoff window: hidden until mascot.js reaches the sky directly above the portal (`active`),
+      // then plunges smoothly inside the 3x3 portal well (z = 0, behind front portal blocks) while
+      // progressively shrinking into the swirling purple vortex (progress 0 -> 0.44).
+      if (!skin.ready || !active || progress >= 0.45) {
         group.visible = false;
         return;
       }
       group.visible = true;
 
-      const fallT = Math.max(0, Math.min(1, (progress - 0.04) / 0.40));
-      const eased = fallT * fallT * 0.45 + fallT * 0.55; // accelerating gravity pull into vortex
+      const fallT = Math.max(0, Math.min(1, progress / 0.44));
+      const eased = fallT * fallT * 0.35 + fallT * 0.65; // smooth gravity pull into portal well
       applyFallPose(time, fallT);
 
-      // Descend from y = 2.15 (matching mascot.js crater handoff) straight through portal surface (y = 0.73) down to -1.75.
-      group.position.set(0, 2.15 - eased * 3.9, 0.12 * (1 - fallT));
+      // Center of the portal pit (z = 0.0 sits behind front Eye blocks at z = +2.08 so depth buffer occludes cleanly).
+      group.position.set(0, 2.45 - eased * 3.85, 0.0);
       group.rotation.y = Math.sin(time * 1.4) * 0.14 + fallT * 0.55;
-      const pullScale = 1.52 * (1 - eased * 0.42);
-      av.root.scale.setScalar(pullScale);
+      av.root.scale.setScalar(1.38 * (1 - eased * 0.55));
       litMat.emissiveIntensity = 0.22 + fallT * 0.55 + 0.1 * Math.sin(time * 4.0);
     },
     dispose() {

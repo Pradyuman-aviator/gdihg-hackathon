@@ -1223,15 +1223,45 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-crest {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   flex: none;
-  transition: transform .45s var(--spring);
+  will-change: transform;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, .42));
+  animation: pv-crest-breathe 3.4s ease-in-out infinite;
+  transition: transform .45s var(--spring), filter .35s ease;
+}
+
+.pv-brand::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(56, 189, 248, .36), rgba(34, 211, 238, .14) 55%, transparent 76%);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform, opacity;
+  animation: pv-crest-aura 3.4s ease-in-out infinite;
+}
+
+@keyframes pv-crest-breathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-1.5px); }
+}
+
+@keyframes pv-crest-aura {
+  0%, 100% { opacity: .45; transform: translateY(-50%) scale(.9); }
+  50% { opacity: .95; transform: translateY(-50%) scale(1.16); }
 }
 
 .pv-brand:hover .pv-crest {
-  transform: translateY(-2px) scale(1.06);
+  animation-play-state: paused;
+  transform: translateY(-2px) scale(1.1);
+  filter: drop-shadow(0 0 11px rgba(103, 232, 249, .8));
 }
 
 .pv-brand-word {
@@ -3157,6 +3187,7 @@ html.pv-lite .pv-hero-dragon {
   width: 248px;
   max-width: 100%;
   min-height: 44px;
+  color-scheme: light;
 }
 
 .pv-devfolio-wrap.is-devfolio-preview {
@@ -3171,6 +3202,8 @@ html.pv-lite .pv-hero-dragon {
   max-width: 100%;
   opacity: 0;
   pointer-events: none;
+  background: transparent;
+  color-scheme: light;
 }
 
 .pv-devfolio-wrap.is-sdk-ready .apply-button,
@@ -10713,7 +10746,9 @@ html.pv-lite .pv-cursor {
 }
 
 /* The logo keeps its levitation and glow but holds the aurora still and drops most snow. */
-html.pv-lite .pv-aurora i {
+html.pv-lite .pv-aurora i,
+html.pv-lite .pv-crest,
+html.pv-lite .pv-brand::after {
   animation: none;
 }
 
@@ -10727,7 +10762,8 @@ html.pv-lite .pv-quest-orb,
 html.pv-lite .pv-orbit::after,
 html.pv-lite .pv-awards-head .pv-h,
 html.pv-lite .pv-crew-head .pv-h,
-html.pv-lite .pv-contact-head .pv-h {
+html.pv-lite .pv-contact-head .pv-h,
+html.pv-lite .pv-crest {
   filter: none;
 }
 
@@ -11025,6 +11061,10 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pv-crest,
+  .pv-brand::after {
+    animation: none;
+  }
 
   .pv-quest-front,
   .pv-quest-go,

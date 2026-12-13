@@ -67,7 +67,7 @@ export function createEndWorld(canvas, {
     skinBitmap,
     onSkin: () => { needsStaticFrame = true; },
   });
-  character.group.position.set(0, 2.15, 0.12);
+  character.group.position.set(0, 2.45, 0.0);
   scene.add(character.group);
 
   // Left & Right Stepped Floating Islands with Chorus plants (separated cleanly from obsidian pillars).
@@ -200,7 +200,7 @@ export function createEndWorld(canvas, {
 
   // Pointer & scroll progress state (zero per-frame heap allocations).
   let targetMouseX = 0, targetMouseY = 0, curMouseX = 0, curMouseY = 0;
-  let scrollP = 0.5, simTime = 0;
+  let scrollP = 0.5, simTime = 0, portalActive = false;
 
   const resize = (w, h) => {
     curW = Math.max(1, Math.round(w));
@@ -267,7 +267,7 @@ export function createEndWorld(canvas, {
 
     atmosphere.update(simTime, camX, camY);
     portal.update(simTime, scrollP);
-    character.update(simTime, scrollP);
+    character.update(simTime, scrollP, portalActive);
     leftIsland.update(simTime);
     rightIsland.update(simTime);
     farLeftIsland.update(simTime);
@@ -330,6 +330,10 @@ export function createEndWorld(canvas, {
     resize,
     setProgress(p) {
       scrollP = Math.max(0, Math.min(1, p));
+      if (reduced) needsStaticFrame = true;
+    },
+    setPortalActive(a) {
+      portalActive = Boolean(a);
       if (reduced) needsStaticFrame = true;
     },
     setSkinBitmap: character.setSkinBitmap,
