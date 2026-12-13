@@ -799,7 +799,7 @@
         // Let the blocking stylesheets finish before sharing bandwidth with page modules.
         for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
           'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/logo.js', 'site/pv/sections.js', 'site/pv/embers.js', 'engine/config.js',
-          'home.config.js', 'site/register.js', 'site/achievement.js', 'site/pv/contact-fx.js']) {
+          'home.config.js', 'site/register.js', 'site/achievement.js', 'site/pv/CherryPetals.js']) {
           document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
         }
       }

@@ -6,7 +6,7 @@ import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAwardsFx } from './awards-fx.js';
 import { initCrewFx } from './crew-fx.js';
-import { initContactFx } from './contact-fx.js';
+import { initCherryPetals } from './CherryPetals.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -703,13 +703,13 @@ function quests(root) {
   addEventListener('resize', () => lay(signals.questP));
 }
 
-// ---------- Contact: tabs, scroll parallax & live Nether Portal FX ----------
+// ---------- Contact: tabs, scroll parallax & falling cherry blossom petals ----------
 function contact(root) {
   const sec = $('.pv-contact', root);
   if (sec) {
-    initContactFx(sec);
+    initCherryPetals(sec);
     // On the two backdrop layers that use it, not the section (see awards()).
-    const layers = $$('.pv-contact-media, .pv-contact-portal-glow', sec);
+    const layers = $$('.pv-contact-media, .pv-contact-cherry-glow', sec);
     if (!reduced && layers.length) {
       track(sec, p => {
         const v = p.toFixed(4);

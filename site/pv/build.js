@@ -1228,15 +1228,15 @@ function numbersHTML(c) {
   </section>`;
 }
 
-const NETHER_VINE_SVG = `<svg class="pv-nether-vine" viewBox="0 0 24 20" shape-rendering="crispEdges" aria-hidden="true">
-  <rect x="2" y="0" width="2" height="5" fill="#1b9c6e"/><rect x="4" y="2" width="2" height="6" fill="#2dd4bf"/>
-  <rect x="6" y="0" width="2" height="4" fill="#15803d"/><rect x="5" y="7" width="2" height="5" fill="#1b9c6e"/>
-  <rect x="10" y="0" width="2" height="7" fill="#22c55e"/><rect x="12" y="3" width="2" height="7" fill="#16a34a"/>
-  <rect x="11" y="9" width="2" height="4" fill="#4ade80"/><rect x="16" y="0" width="2" height="6" fill="#15803d"/>
-  <rect x="18" y="2" width="2" height="8" fill="#22c55e"/><rect x="17" y="10" width="2" height="4" fill="#16a34a"/>
-  <rect x="20" y="0" width="2" height="5" fill="#14532d"/>
-  <rect x="4" y="8" width="2" height="2" fill="#facc15"/><rect x="12" y="12" width="2" height="2" fill="#fb923c"/>
-  <rect x="18" y="13" width="2" height="2" fill="#facc15"/>
+const CHERRY_VINE_SVG = `<svg class="pv-cherry-vine" viewBox="0 0 24 20" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="0" width="2" height="4" fill="#4b2936"/><rect x="4" y="2" width="2" height="5" fill="#633647"/>
+  <rect x="6" y="0" width="2" height="4" fill="#f58bb8"/><rect x="4" y="5" width="4" height="3" fill="#ffadd0"/>
+  <rect x="10" y="0" width="2" height="6" fill="#4b2936"/><rect x="12" y="2" width="3" height="5" fill="#ffc2dd"/>
+  <rect x="10" y="6" width="3" height="4" fill="#f58bb8"/><rect x="16" y="0" width="2" height="5" fill="#633647"/>
+  <rect x="17" y="2" width="4" height="5" fill="#ffadd0"/><rect x="18" y="7" width="3" height="3" fill="#ffd9e8"/>
+  <rect x="20" y="0" width="2" height="4" fill="#f58bb8"/>
+  <rect x="5" y="10" width="2" height="2" fill="#ffd9e8"/><rect x="12" y="13" width="2" height="2" fill="#ffc2dd"/>
+  <rect x="19" y="12" width="2" height="2" fill="#ffadd0"/>
 </svg>`;
 
 function contactHTML(c) {
@@ -1244,20 +1244,20 @@ function contactHTML(c) {
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
     <div class="pv-contact-bg" aria-hidden="true">
       <div class="pv-contact-media">
-        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" fetchpriority="low">
+        <img class="pv-contact-img" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
       </div>
-      <div class="pv-contact-portal-glow"></div>
-      <div class="pv-contact-lava-glow"></div>
-      <canvas class="pv-contact-fx"></canvas>
+      <div class="pv-contact-cherry-glow"></div>
+      <div class="pv-contact-sunset-glow"></div>
       <div class="pv-contact-shade"></div>
     </div>
+    <canvas class="pv-cherry-petals" aria-hidden="true"></canvas>
     <div class="pv-wrap pv-contact-inner">
       ${head(9, 'Contact', 'Join the run', 'Register your team, or send the organisers a message.', 'center pv-contact-head')}
       <div class="pv-contact-grid">
         <div class="pv-contact-main">
           <div class="pv-card pv-forms pv-nether-card" data-r="up">
             <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            ${NETHER_VINE_SVG}
+            ${CHERRY_VINE_SVG}
             <div class="pv-tabs" role="tablist" aria-label="Contact">
               <button role="tab" id="pvTabReg" aria-controls="pvPanelReg" aria-selected="true">Register</button>
               <button role="tab" id="pvTabMsg" aria-controls="pvPanelMsg" aria-selected="false" tabindex="-1">Message us</button>
@@ -1270,7 +1270,7 @@ function contactHTML(c) {
         <aside class="pv-contact-side">
           <div class="pv-card pv-venue pv-nether-card" data-r="up" data-tilt>
             <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            ${NETHER_VINE_SVG}
+            ${CHERRY_VINE_SVG}
             <p class="pv-tier">Venue</p>
             <h3>${esc(c.venue.place)}</h3>
             <p>${esc(c.venue.address)}</p>

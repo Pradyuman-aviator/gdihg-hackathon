@@ -293,10 +293,10 @@ body.pv-on [data-to] {
   isolation: isolate;
   overflow-x: clip;
   background:
-    radial-gradient(56% 48% at 50% 34%, rgba(107, 47, 209, .18), transparent 72%),
-    radial-gradient(40% 42% at 12% 78%, rgba(255, 95, 20, .14), transparent 72%),
-    radial-gradient(40% 42% at 88% 78%, rgba(255, 95, 20, .14), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(16, 11, 20, .58) 140px, #110b15 55%, #0c080e 100%);
+    radial-gradient(56% 48% at 50% 34%, rgba(244, 114, 182, .14), transparent 72%),
+    radial-gradient(42% 44% at 14% 72%, rgba(168, 85, 247, .12), transparent 72%),
+    radial-gradient(42% 44% at 86% 72%, rgba(251, 146, 180, .12), transparent 72%),
+    linear-gradient(180deg, transparent 0%, rgba(18, 10, 24, .58) 140px, #130b1a 55%, #0c0711 100%);
 }
 
 .pv-sec {
@@ -1128,40 +1128,40 @@ body.pv-on [data-split].in .pv-ch {
   --bar-tint: rgba(28, 10, 42, .62);
   --bar-stone-top: rgba(68, 22, 104, .40);
   --bar-stone-bot: rgba(16, 4, 24, .78);
-  --bar-glow: rgba(168, 85, 247, .52);
-  --bar-ink1: #f59e0b;
-  --bar-ink2: #e879f9;
+  --bar-glow: rgba(192, 132, 252, .52);
+  --bar-ink1: #f472b6;
+  --bar-ink2: #c084fc;
   --metal-filter: saturate(1.2) brightness(1.04);
   --cta-filter: hue-rotate(132deg) saturate(1.3) brightness(1.06);
   --cta-glow: rgba(168, 85, 247, .74);
-  --cta-glow-hi: rgba(232, 121, 249, .92);
-  --word-hi: #fef08a;
-  --word-mid: #f59e0b;
-  --word-lo: #d97706;
-  --word-sh: #78350f;
-  --word-shadow: #1e0802;
-  --ico-hi: #fef08a;
-  --ico-mid: #f59e0b;
-  --ico-lo: #d97706;
-  --ico-sh: #78350f;
+  --cta-glow-hi: rgba(244, 114, 182, .9);
+  --word-hi: #fce7f3;
+  --word-mid: #f472b6;
+  --word-lo: #db2777;
+  --word-sh: #831843;
+  --word-shadow: #1e0618;
+  --ico-hi: #fce7f3;
+  --ico-mid: #f472b6;
+  --ico-lo: #c084fc;
+  --ico-sh: #581c87;
   --tile-top: rgba(46, 26, 64, .52);
   --tile-bot: rgba(14, 8, 22, .80);
   --tile-cur-top: rgba(88, 36, 116, .62);
   --tile-cur-bot: rgba(26, 10, 38, .86);
-  --tile-cur-ink: #fef08a;
-  --tile-cur-rim: rgba(245, 158, 11, .62);
-  --tile-cur-bot-rim: rgba(192, 132, 252, .56);
+  --tile-cur-ink: #fce7f3;
+  --tile-cur-rim: rgba(244, 114, 182, .62);
+  --tile-cur-bot-rim: rgba(192, 132, 252, .58);
   --tile-cur-glow: rgba(168, 85, 247, .54);
-  --tile-hover-rim: rgba(253, 224, 71, .46);
+  --tile-hover-rim: rgba(251, 207, 232, .48);
   --tile-hover-glow: rgba(192, 132, 252, .42);
-  --div-gem-glow: rgba(217, 70, 239, .58);
-  --burger-bar: #fde68a;
+  --div-gem-glow: rgba(244, 114, 182, .58);
+  --burger-bar: #fbcfe8;
 }
 
 .pv-bar[data-biome="nether"] .pv-bar-trim {
   background:
-    repeating-linear-gradient(128deg, transparent 0 68px, rgba(192, 132, 252, .16) 68px 70px, transparent 70px 144px),
-    linear-gradient(180deg, rgba(88, 28, 135, .28), rgba(20, 8, 32, .38) 60%, rgba(249, 115, 22, .14));
+    repeating-linear-gradient(128deg, transparent 0 68px, rgba(244, 114, 182, .16) 68px 70px, transparent 70px 144px),
+    linear-gradient(180deg, rgba(88, 28, 135, .28), rgba(20, 8, 32, .38) 60%, rgba(244, 114, 182, .16));
 }
 
 .pv-bar[data-biome="end"] {
@@ -1654,8 +1654,8 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bar[data-biome="nether"] ~ .pv-progress i {
-  background: linear-gradient(90deg, #f59e0b, #d946ef);
-  box-shadow: 0 0 10px rgba(168, 85, 247, .82);
+  background: linear-gradient(90deg, #f472b6, #a855f7);
+  box-shadow: 0 0 10px rgba(244, 114, 182, .82);
 }
 
 .pv-bar[data-biome="end"] ~ .pv-progress i {
@@ -7483,7 +7483,7 @@ html.pv-lite .pv-hero-dragon {
   transform: scaleX(1);
 }
 
-/* ---------- Contact (Nether Portal Registration Stage) ---------- */
+/* ---------- Contact (Cherry Grove Registration Stage) ---------- */
 .pv-contact {
   padding-top: clamp(56px, 8.5vh, 108px);
   padding-bottom: 0;
@@ -7495,14 +7495,14 @@ html.pv-lite .pv-hero-dragon {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 18%, rgba(0, 0, 0, .74) 36%, #000 52%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .25) 18%, rgba(0, 0, 0, .74) 36%, #000 52%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 12%, rgba(0, 0, 0, .86) 20%, #000 28%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 12%, rgba(0, 0, 0, .86) 20%, #000 28%, #000 84%, rgba(0, 0, 0, .62) 94%, transparent 100%);
 }
 
 .pv-contact-media {
   position: absolute;
   inset: -4% 0;
-  transform-origin: 50% 34%;
+  transform-origin: 50% 42%;
   will-change: transform;
   transform: scale(calc(1.02 + var(--contact-p, 0) * .07)) translate3d(0, calc((var(--contact-p, .5) - .5) * -28px), 0);
 }
@@ -7512,33 +7512,35 @@ html.pv-lite .pv-hero-dragon {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center 24%;
+  object-position: center 44%;
 }
 
-.pv-contact-portal-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 38% 52% at 49% 30%, rgba(217, 70, 239, .38), rgba(147, 51, 234, .24) 45%, rgba(107, 47, 209, .10) 68%, transparent 82%);
-  opacity: calc(.72 + var(--contact-p, .5) * .28);
-  animation: pv-nether-breathe 4.4s ease-in-out infinite;
-}
-
-.pv-contact-lava-glow {
+.pv-contact-cherry-glow {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(32% 42% at 7% 72%, rgba(255, 120, 20, .34), transparent 72%),
-    radial-gradient(32% 42% at 93% 72%, rgba(255, 120, 20, .34), transparent 72%),
-    radial-gradient(22% 22% at 37% 24%, rgba(45, 212, 191, .16), transparent 70%),
-    radial-gradient(22% 22% at 78% 22%, rgba(45, 212, 191, .16), transparent 70%);
-  animation: pv-lava-flicker 3.1s ease-in-out infinite alternate;
+    radial-gradient(ellipse 46% 52% at 32% 38%, rgba(255, 173, 208, .26), rgba(244, 114, 182, .12) 48%, transparent 78%),
+    radial-gradient(ellipse 42% 48% at 72% 30%, rgba(192, 132, 252, .22), transparent 76%);
+  opacity: calc(.72 + var(--contact-p, .5) * .28);
+  animation: pv-cherry-breathe 5.2s ease-in-out infinite;
 }
 
-.pv-contact-fx {
+.pv-contact-sunset-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(36% 40% at 14% 72%, rgba(245, 139, 184, .20), transparent 72%),
+    radial-gradient(36% 40% at 86% 72%, rgba(168, 85, 247, .22), transparent 72%),
+    radial-gradient(30% 24% at 32% 44%, rgba(255, 214, 170, .18), transparent 70%);
+  animation: pv-sunset-glow 4.2s ease-in-out infinite alternate;
+}
+
+.pv-cherry-petals {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -7546,10 +7548,11 @@ html.pv-lite .pv-hero-dragon {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, transparent 0%, transparent 70%, rgba(9, 6, 17, .94) 98%, #090611 100%);
+    radial-gradient(ellipse 76% 62% at 50% 44%, rgba(16, 8, 22, .22), rgba(14, 7, 20, .44) 68%, rgba(10, 6, 17, .68) 100%),
+    linear-gradient(180deg, rgba(14, 8, 20, .52) 0%, rgba(16, 9, 22, .24) 28%, rgba(12, 7, 18, .36) 66%, rgba(9, 6, 17, .92) 96%, #090611 100%);
 }
 
-@keyframes pv-nether-breathe {
+@keyframes pv-cherry-breathe {
 
   0%,
   100% {
@@ -7558,12 +7561,12 @@ html.pv-lite .pv-hero-dragon {
   }
 
   50% {
-    transform: scale(1.06);
+    transform: scale(1.05);
     opacity: 1;
   }
 }
 
-@keyframes pv-lava-flicker {
+@keyframes pv-sunset-glow {
   0% {
     opacity: .68;
   }
@@ -7650,11 +7653,11 @@ html.pv-lite .pv-hero-dragon {
 .pv-contact .pv-nether-card {
   position: relative;
   border-radius: 6px;
-  background: linear-gradient(180deg, rgba(19, 15, 29, .78), rgba(12, 10, 20, .86));
+  background: linear-gradient(180deg, rgba(20, 13, 28, .84), rgba(13, 9, 21, .90));
   border: 2px solid rgba(212, 162, 76, .66);
   box-shadow:
     inset 0 1px 0 rgba(255, 224, 148, .28),
-    inset 0 0 38px -12px rgba(168, 85, 247, .24),
+    inset 0 0 38px -12px rgba(244, 114, 182, .22),
     inset 0 -3px 0 rgba(0, 0, 0, .55),
     0 24px 52px -18px rgba(0, 0, 0, .82);
 }
@@ -7716,7 +7719,7 @@ html.pv-lite .pv-hero-dragon {
   border-top: 0;
 }
 
-.pv-nether-vine {
+.pv-cherry-vine {
   position: absolute;
   top: -4px;
   right: 18px;
@@ -8207,8 +8210,8 @@ html.pv-lite .pv-hero-dragon {
 .pv-off .pv-player-mystery,
 .pv-off .pv-quest-icon,
 .pv-off .pv-quest-orb::before,
-.pv-off .pv-contact-portal-glow,
-.pv-off .pv-contact-lava-glow,
+.pv-off .pv-contact-cherry-glow,
+.pv-off .pv-contact-sunset-glow,
 .pv-off .pv-tabs button[aria-selected="true"],
 .pv-off .pv-tl-icon,
 .pv-off .pv-bldg-banner,
@@ -10314,6 +10317,12 @@ html.pv-lite .pv-hero-dragon {
 
   .pv-mc-corners {
     inset: -2px;
+  }
+
+  .pv-cherry-vine {
+    top: -6px;
+    right: 12px;
+    width: 42px;
   }
 
   .pv-forms {
