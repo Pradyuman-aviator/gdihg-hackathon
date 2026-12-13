@@ -1107,20 +1107,20 @@ function barHTML() {
     <svg class="pv-bar-defs" width="0" height="0" aria-hidden="true">
       <defs>
         <linearGradient id="pvGoldMetal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fff4b8"/>
-          <stop offset="35%" stop-color="#f2c043"/>
-          <stop offset="78%" stop-color="#c4821a"/>
-          <stop offset="100%" stop-color="#7c4b08"/>
+          <stop offset="0%" style="stop-color:var(--ico-hi, #fff4b8)"/>
+          <stop offset="35%" style="stop-color:var(--ico-mid, #f2c043)"/>
+          <stop offset="78%" style="stop-color:var(--ico-lo, #c4821a)"/>
+          <stop offset="100%" style="stop-color:var(--ico-sh, #7c4b08)"/>
         </linearGradient>
         <linearGradient id="pvGoldShade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e5aa32"/>
-          <stop offset="60%" stop-color="#a86a12"/>
-          <stop offset="100%" stop-color="#5d3605"/>
+          <stop offset="0%" style="stop-color:var(--ico-s0, #e5aa32)"/>
+          <stop offset="60%" style="stop-color:var(--ico-s1, #a86a12)"/>
+          <stop offset="100%" style="stop-color:var(--ico-s2, #5d3605)"/>
         </linearGradient>
         <linearGradient id="pvEmeraldFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#bbf7d0"/>
-          <stop offset="45%" stop-color="#22c55e"/>
-          <stop offset="100%" stop-color="#065f46"/>
+          <stop offset="0%" style="stop-color:var(--track-hi, #bbf7d0)"/>
+          <stop offset="45%" style="stop-color:var(--track-mid, #22c55e)"/>
+          <stop offset="100%" style="stop-color:var(--track-lo, #065f46)"/>
         </linearGradient>
       </defs>
     </svg>`;
@@ -1128,14 +1128,15 @@ function barHTML() {
   return `
   <header class="pv-bar is-top" id="pvBar" data-biome="snow">
     ${svgDefs}
+    <i class="pv-bar-frame" aria-hidden="true"></i>
     <i class="pv-bar-trim" aria-hidden="true"></i>
     <a class="pv-brand" href="#top" data-to="top"><img class="pv-crest" src="assets/ui/peakhacks-crest.webp" alt="" width="38" height="38"><span class="pv-brand-word" data-text="PeakHacks">PeakHacks</span></a>
     <span class="pv-bar-div pv-bar-div-l" aria-hidden="true"></span>
     <nav class="pv-nav" aria-label="Sections">${links}<i class="pv-nav-ink" aria-hidden="true"></i></nav>
     <span class="pv-bar-div pv-bar-div-r" aria-hidden="true"></span>
     <div class="pv-bar-end">
-      <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><span>Explore 3D</span></a>
-      <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><i class="pv-reg-prong pv-reg-prong-t" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-b" aria-hidden="true"></i><i class="pv-reg-sheen" aria-hidden="true"></i>${boltIcon}<span>Register</span></a>
+      <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><i class="pv-btn-frame" aria-hidden="true"></i><span>Explore 3D</span></a>
+      <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><i class="pv-reg-bg" aria-hidden="true"></i><i class="pv-btn-frame" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-t" aria-hidden="true"></i><i class="pv-reg-prong pv-reg-prong-b" aria-hidden="true"></i><i class="pv-reg-sheen" aria-hidden="true"></i>${boltIcon}<span>Register</span></a>
       <button class="pv-burger" type="button" aria-expanded="false" aria-controls="pvMenu" aria-label="Open menu"><i></i><i></i></button>
     </div>
   </header>

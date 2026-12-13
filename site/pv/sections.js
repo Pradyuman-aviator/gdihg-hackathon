@@ -23,7 +23,7 @@ function widthOf(el) {
   return () => w;
 }
 
-export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false };
+export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false };
 
 // ---------- Bar, menu, progress, in-page links ----------
 function bar(root) {
@@ -768,12 +768,15 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     near.disconnect(); close.disconnect();
     try {
       const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
-      endScene = initEndDimensionScene(sec, { skinUrl: skin });
+      endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: () => { signals.endReady = true; } });
       if (endScene) {
         endScene.setProgress(pendingP);
         (window.__pv ??= {}).endScene = endScene;
+      } else {
+        signals.endReady = true;
       }
     } catch (err) {
+      signals.endReady = true;
       console.warn('End Dimension unavailable:', err);
     }
   };

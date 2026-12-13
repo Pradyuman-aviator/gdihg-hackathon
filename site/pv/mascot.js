@@ -426,11 +426,11 @@ export async function initMascot(root, { skin = '' } = {}) {
     z = S.z;
     h = Math.max(0.3, S.h / ppu);
 
-    // Visibility from where the runner really is (hand off to EndDimensionScene inside #void).
+    // Visibility from where the runner really is (hand off to EndDimensionScene once ready inside #void).
     const sx = S.x, syy = S.y - y, hp = S.h;
     visible = syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
     if (visible) S.entering = false;
-    if ((inCrater && local > 0.04) || signals.voidP > 0.04) visible = false;
+    if ((signals.endReady && ((inCrater && local > 0.04) || signals.voidP > 0.04)) || signals.voidP > 0.45) visible = false;
 
     // Facing.
     if (face) yaw = angle(yaw, YAW[face] ?? 0, 1 - Math.exp(-dt * 9));

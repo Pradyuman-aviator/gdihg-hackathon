@@ -53,38 +53,67 @@ function buildPlayer(material) {
   };
 }
 
-// The default skin until the PNG is fetched and decoded, then the PNG if it
-// is a 64×64 skin. fetch and createImageBitmap work in a worker; Image does not.
-function skinTexture(skinUrl) {
+// Wait for the configured 64x64 skin before revealing the character; fall back
+// to paintSkin() only when no skin URL is given or loading fails.
+function skinTexture(skinUrl, { skinBitmap = null, onSkin } = {}) {
   const canvas = makeCanvas(64, 64);
   const ctx = canvas.getContext('2d');
-  paintSkin(ctx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;
-  if (skinUrl) {
-    fetch(skinUrl)
+
+  let hasSkin = false;
+  const applyBitmap = img => {
+    if (!img || img.width !== 64 || img.height !== 64) return false;
+    ctx.clearRect(0, 0, 64, 64);
+    ctx.drawImage(img, 0, 0);
+    if (typeof img.close === 'function') img.close();
+    hasSkin = true;
+    tex.needsUpdate = true;
+    onSkin?.();
+    return true;
+  };
+  const fallback = () => {
+    if (hasSkin) return;
+    paintSkin(ctx);
+    tex.needsUpdate = true;
+    onSkin?.();
+  };
+
+  let ready;
+  if (applyBitmap(skinBitmap)) {
+    ready = Promise.resolve(true);
+  } else if (skinUrl) {
+    ready = fetch(skinUrl)
       .then(res => (res.ok ? res.blob() : null))
-      .then(blob => blob && createImageBitmap(blob))
+      .then(blob => (blob ? createImageBitmap(blob) : null))
       .then(img => {
-        if (!img || img.width !== 64 || img.height !== 64) return;
-        ctx.clearRect(0, 0, 64, 64);
-        ctx.drawImage(img, 0, 0);
-        img.close();
-        tex.needsUpdate = true;
+        if (!applyBitmap(img)) {
+          console.warn('Skin not found or invalid dimensions:', skinUrl);
+          fallback();
+          return false;
+        }
+        return true;
       })
-      .catch(() => console.warn('Skin not found:', skinUrl));
+      .catch(() => {
+        console.warn('Skin not found:', skinUrl);
+        fallback();
+        return false;
+      });
+  } else {
+    fallback();
+    ready = Promise.resolve(false);
   }
-  return tex;
+  return { tex, ready, applyBitmap };
 }
 
-export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane = null } = {}) {
+export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane = null, skinBitmap = null, onSkin } = {}) {
   const group = new THREE.Group();
 
   // MeshStandardMaterial for crisp directional + purple under-lighting.
-  const skinTex = skinTexture(skinUrl);
+  const { tex: skinTex, ready, applyBitmap } = skinTexture(skinUrl, { skinBitmap, onSkin });
   const litMat = new THREE.MeshStandardMaterial({
     map: skinTex,
     alphaTest: 0.5,
@@ -96,8 +125,8 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
   });
   const av = buildPlayer(litMat);
 
-  // Base avatar height scaled proportionally to the 3x3 End Portal.
-  av.root.scale.setScalar(1.38);
+  // Base avatar height scaled to match mascot.js crater handoff over the 3x3 End Portal.
+  av.root.scale.setScalar(1.52);
   group.add(av.root);
 
   // Flailing plunge pose matching mascot.js's transition as character drops into the portal.
@@ -121,24 +150,26 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
   return {
     group,
     avatar: av,
+    ready,
+    setSkinBitmap: applyBitmap,
     update(time, progress = 0) {
-      // Handoff window: hidden while mascot.js jumps across #contact -> #void (progress <= 0.03),
-      // then falls cleanly from mid-air directly DOWN through the portal vortex (0.03 -> 0.44),
+      // Handoff window: hidden while mascot.js handles #contact -> #void (progress <= 0.04),
+      // then falls cleanly from mid-air directly DOWN through the portal vortex (0.04 -> 0.44),
       // hiding cleanly once submerged before "See you inside PeakHacks" emerges.
-      if (progress <= 0.03 || progress >= 0.45) {
+      if (progress <= 0.04 || progress >= 0.45) {
         group.visible = false;
         return;
       }
       group.visible = true;
 
-      const fallT = Math.max(0, Math.min(1, (progress - 0.03) / 0.41));
+      const fallT = Math.max(0, Math.min(1, (progress - 0.04) / 0.40));
       const eased = fallT * fallT * 0.45 + fallT * 0.55; // accelerating gravity pull into vortex
       applyFallPose(time, fallT);
 
-      // Descend from y = 3.25 straight through portal surface (y = 0.73) down to -1.75 (clipped inside portal).
-      group.position.set(0, 3.25 - eased * 5.0, 0.12 * (1 - fallT));
+      // Descend from y = 2.15 (matching mascot.js crater handoff) straight through portal surface (y = 0.73) down to -1.75.
+      group.position.set(0, 2.15 - eased * 3.9, 0.12 * (1 - fallT));
       group.rotation.y = Math.sin(time * 1.4) * 0.14 + fallT * 0.55;
-      const pullScale = 1.38 * (1 - eased * 0.36);
+      const pullScale = 1.52 * (1 - eased * 0.42);
       av.root.scale.setScalar(pullScale);
       litMat.emissiveIntensity = 0.22 + fallT * 0.55 + 0.1 * Math.sin(time * 4.0);
     },
