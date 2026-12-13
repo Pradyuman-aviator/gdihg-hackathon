@@ -332,7 +332,7 @@ function initPiles(hero) {
     requestAnimationFrame(() => { pending = false; measure(); });
   };
   const ro = new ResizeObserver(schedule);
-  for (const el of [hero, inner, count, cta, ghost, wrap?.querySelector('.pv-devfolio-fallback'), wrap?.querySelector('.apply-button')]) {
+  for (const el of [hero, inner, count, cta, ghost, wrap, wrap?.querySelector('.pv-devfolio-fallback'), wrap?.querySelector('.apply-button')]) {
     if (el) ro.observe(el);
   }
   addEventListener('resize', schedule);
@@ -486,6 +486,15 @@ function initPiles(hero) {
         for (let t = 0; t < nT; t++) if (host.contains(els[t])) tHold[t] = 0.8;
       });
       host.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') hit(host, e.clientX, 1.5); }, { passive: true });
+    }
+    if (wrap) {
+      // A click or tap inside the cross-origin iframe focuses it and blurs the window.
+      addEventListener('blur', () => {
+        if (document.activeElement && wrap.contains(document.activeElement)) {
+          const r = wrap.getBoundingClientRect();
+          hit(wrap, r.left + r.width * 0.5, 1.5);
+        }
+      });
     }
   }
 
