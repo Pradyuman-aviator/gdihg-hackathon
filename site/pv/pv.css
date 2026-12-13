@@ -8189,9 +8189,18 @@ body.pv-in-void .pv-progress i {
   }
 }
 
-/* Prizes: the podium grows into place under a light beam as the stage pins. */
+/* Prizes: the podium grows into place under a light beam as the stage pins.
+   sections.js sets --podium-p on the podium on every scroll frame. It does not
+   inherit, so a new value restyles the podium alone, not the prize cards in it;
+   the beam takes it explicitly. */
+@property --podium-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .pv-podium {
-  transform: scale(calc(.86 + min(1, var(--p, 0) * 5) * .14));
+  transform: scale(calc(.86 + min(1, var(--podium-p, 0) * 5) * .14));
   transform-origin: 50% 70%;
 }
 
@@ -8207,7 +8216,8 @@ body.pv-in-void .pv-progress i {
   background: linear-gradient(180deg, rgba(255, 220, 160, 0), rgba(255, 180, 90, .14) 45%, rgba(255, 140, 60, 0) 96%);
   clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
   filter: blur(10px);
-  opacity: calc(min(1, var(--p, 0) * 5));
+  --podium-p: inherit;
+  opacity: calc(min(1, var(--podium-p, 0) * 5));
   animation: pv-beam 5s ease-in-out infinite alternate;
 }
 
