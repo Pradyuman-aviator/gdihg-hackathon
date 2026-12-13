@@ -5,6 +5,7 @@ import { track, onFrame, onRead, state, reduced, goTo, measure, whenQuiet } from
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAwardsFx } from './awards-fx.js';
+import { initCrewFx } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -476,6 +477,14 @@ function awards(root) {
 
 // ---------- Team: film strip that drifts, speeds up with scrolling, and drags ----------
 function crew(root) {
+  const sec = $('.pv-crew', root);
+  if (sec) {
+    initCrewFx(sec);
+    const media = $('.pv-crew-media', sec);
+    if (!reduced && media) {
+      track(sec, p => media.style.setProperty('--crew-p', p.toFixed(4)), { viewport: true });
+    }
+  }
   const strip = $('.pv-film-strip', root), trackEl = $('.pv-film-track', root);
   if (!strip) return;
   for (const c of $$('canvas[data-face]', strip)) {

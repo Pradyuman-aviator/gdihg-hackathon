@@ -239,10 +239,9 @@ body.pv-on [data-to] {
 }
 
 .pv-crew {
-  background:
-    radial-gradient(62% 56% at 50% 52%, rgba(82, 138, 204, .11), transparent 72%),
-    radial-gradient(46% 44% at 18% 42%, rgba(118, 135, 96, .08), transparent 72%),
-    linear-gradient(180deg, transparent 0%, rgba(22, 27, 33, .55) 20%, rgba(22, 27, 32, .52) 80%, transparent 100%);
+  position: relative;
+  isolation: isolate;
+  background: none;
 }
 
 .pv-past {
@@ -325,6 +324,8 @@ body.pv-on [data-to] {
 #timeline::after,
 #partners::before,
 #partners::after,
+#crew::before,
+#crew::after,
 #past::before,
 #past::after,
 #legacy::before,
@@ -4124,14 +4125,153 @@ body.pv-in-void .pv-progress i {
   display: none;
 }
 
-/* ---------- Team film strip ---------- */
+/* ---------- Team (Stronghold Guild Hall & Powered-Rail Roster) ---------- */
 .pv-crew {
+  overflow-x: clip;
+  padding: clamp(92px, 14vh, 150px) 0 clamp(96px, 14vh, 150px);
+}
+
+.pv-crew-wrap-bg {
+  position: absolute;
+  inset: -44px 0;
+  z-index: -1;
+  pointer-events: none;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .52) 8%, #000 20%, #000 80%, rgba(0, 0, 0, .52) 92%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .52) 8%, #000 20%, #000 80%, rgba(0, 0, 0, .52) 92%, transparent 100%);
+}
+
+.pv-crew-bg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+.pv-crew.pv-near .pv-crew-media {
+  position: absolute;
+  inset: -4% 0;
+  z-index: 0;
+  background: #141720 url("../../assets/crew-bg.webp") center 46% / cover no-repeat;
+  transform-origin: 50% 45%;
+  will-change: transform;
+  transform: scale(calc(1.02 + var(--crew-p, 0) * .05)) translate3d(0, calc((var(--crew-p, .5) - .5) * -20px), 0);
+  filter: brightness(.88) contrast(1.06) saturate(1.1);
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .pv-crew.pv-near .pv-crew-media {
+    background-image: url("../../assets/crew-mobile.webp");
+    background-position: center 44%;
+  }
+}
+
+.pv-crew-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(46% 36% at 50% 24%, rgba(129, 140, 248, .18), transparent 72%),
+    radial-gradient(28% 40% at 8% 58%, rgba(245, 158, 11, .22), transparent 72%),
+    radial-gradient(28% 40% at 92% 58%, rgba(245, 158, 11, .22), transparent 72%);
+  animation: pv-vault-breathe 5.4s ease-in-out infinite;
+}
+
+.pv-crew-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pv-crew-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 52%, rgba(12, 14, 22, .48), rgba(10, 12, 18, .28) 68%, rgba(10, 11, 16, .62) 100%),
+    linear-gradient(180deg, rgba(16, 20, 16, .46) 0%, transparent 18%, transparent 78%, rgba(18, 9, 32, .56) 100%);
+}
+
+.pv-crew-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.pv-crew-head {
+  margin-bottom: 14px;
+}
+
+.pv-crew-head .pv-kicker {
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 2px solid #4338ca;
+  background: #131629;
+  color: #e0e7ff;
+  box-shadow: inset 2px 2px 0 #6366f1, inset -2px -2px 0 #1e1b4b, 0 4px 0 #080914;
+}
+
+.pv-crew-head .pv-kicker span {
+  color: #fde047;
+}
+
+.pv-crew-head .pv-kicker i {
+  background: linear-gradient(90deg, #818cf8, #fbbf24);
+}
+
+.pv-crew-head .pv-h {
+  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.5vw, 54px);
+  line-height: 1.04;
+  letter-spacing: .02em;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #fef08a;
+  filter: drop-shadow(0 3px 0 #1e1b4b) drop-shadow(0 5px 0 #090814);
+}
+
+.pv-crew-head .pv-h .pv-ch {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #fef08a;
+}
+
+.pv-crew-head .pv-sub {
+  color: #e8e9f5;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .92);
+}
+
+.pv-crew-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 2px;
+  background: #141720;
+  border: 2px solid #374151;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .08), 0 3px 0 #090b10;
+  font: 500 10.5px/1.2 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+
+.pv-crew-hint span {
+  color: #fbbf24;
+  font-size: 13px;
 }
 
 .pv-film {
   position: relative;
-  margin-top: clamp(190px, 31vh, 300px);
+  z-index: 2;
+  margin-top: clamp(160px, 26vh, 260px);
 }
 
 .pv-slot-crew {
@@ -4143,65 +4283,228 @@ body.pv-in-void .pv-progress i {
   z-index: 3;
 }
 
+/* Minecraft Powered-Rail Minecart Gallery Track */
 .pv-film-strip {
   position: relative;
-  padding: 26px 0;
+  padding: 36px 0 32px;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
-  background: #140c0a;
-  border-block: 1px solid var(--line2);
-  box-shadow: 0 0 60px -20px rgba(255, 90, 31, .4);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .02) 0 2px, transparent 2px 32px),
+    linear-gradient(180deg, rgba(16, 19, 26, .92), rgba(22, 25, 34, .95) 50%, rgba(14, 17, 24, .92));
+  border-block: 3px solid #2d3340;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), inset 0 -2px 0 rgba(0, 0, 0, .65), 0 18px 42px -12px rgba(0, 0, 0, .85);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
 .pv-film-strip.is-drag {
   cursor: grabbing;
 }
 
+/* Oak Rail Sleepers + Iron Rails + Pulsing Redstone Nodes */
 .pv-film-strip::before,
 .pv-film-strip::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  height: 12px;
-  background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 138, 61, .45) 14px 26px, transparent 26px 40px);
+  height: 14px;
+  background:
+    linear-gradient(180deg, transparent 2px, #94a3b8 2px 4px, transparent 4px 10px, #94a3b8 10px 12px, transparent 12px),
+    repeating-linear-gradient(90deg, transparent 0 18px, #dc2626 18px 24px, transparent 24px 56px),
+    repeating-linear-gradient(90deg, #5c3a1e 0 10px, transparent 10px 28px);
 }
 
 .pv-film-strip::before {
-  top: 7px;
+  top: 6px;
 }
 
 .pv-film-strip::after {
-  bottom: 7px;
+  bottom: 6px;
 }
 
 .pv-film-track {
   display: flex;
-  gap: 18px;
+  gap: 22px;
   width: max-content;
-  padding: 0 9px;
+  padding: 6px 12px 4px;
   will-change: transform;
+}
+
+/* Hierarchical Minecraft Mob Themes (no mob names shown in UI) */
+.pv-player[data-rank="r1"] {
+  --t-surface: #1b1029;
+  --t-surface2: #241538;
+  --t-border: #7e22ce;
+  --t-hi: #e879f9;
+  --t-lo: #3b0764;
+  --t-accent: #f5d0fe;
+  --t-role: #fef08a;
+  --t-drip: repeating-linear-gradient(90deg, #9333ea 0 12px, #d946ef 12px 20px, transparent 20px 28px);
+}
+
+.pv-player[data-rank="r2"] {
+  --t-surface: #0a1b21;
+  --t-surface2: #0f2830;
+  --t-border: #0e7490;
+  --t-hi: #2dd4bf;
+  --t-lo: #042f2e;
+  --t-accent: #99f6e4;
+  --t-role: #5eead4;
+  --t-drip: repeating-linear-gradient(90deg, #0d9488 0 10px, #2dd4bf 10px 18px, transparent 18px 26px);
+}
+
+.pv-player[data-rank="r3"] {
+  --t-surface: #1d2229;
+  --t-surface2: #282f38;
+  --t-border: #64748b;
+  --t-hi: #e2e8f0;
+  --t-lo: #334155;
+  --t-accent: #f1f5f9;
+  --t-role: #fca5a5;
+  --t-drip: repeating-linear-gradient(90deg, #4ade80 0 8px, transparent 8px 18px, #ef4444 18px 24px, transparent 24px 32px);
+}
+
+.pv-player[data-rank="r4"] {
+  --t-surface: #122117;
+  --t-surface2: #193021;
+  --t-border: #15803d;
+  --t-hi: #4ade80;
+  --t-lo: #052e16;
+  --t-accent: #bbf7d0;
+  --t-role: #86efac;
+  --t-drip: repeating-linear-gradient(90deg, #22c55e 0 10px, #16a34a 10px 20px, #86efac 20px 26px);
+}
+
+.pv-player[data-rank="r5"] {
+  --t-surface: #24160c;
+  --t-surface2: #331f10;
+  --t-border: #b45309;
+  --t-hi: #fbbf24;
+  --t-lo: #451a03;
+  --t-accent: #fef08a;
+  --t-role: #fdba74;
+  --t-drip: repeating-linear-gradient(90deg, #f59e0b 0 10px, #fbbf24 10px 18px, transparent 18px 26px);
+}
+
+.pv-player[data-rank="r6"] {
+  --t-surface: #0d1d2e;
+  --t-surface2: #122940;
+  --t-border: #0284c7;
+  --t-hi: #38bdf8;
+  --t-lo: #0c4a6e;
+  --t-accent: #bae6fd;
+  --t-role: #7dd3fc;
+  --t-drip: repeating-linear-gradient(90deg, #38bdf8 0 12px, #bae6fd 12px 20px, transparent 20px 28px);
 }
 
 .pv-player {
   position: relative;
   margin: 0;
-  width: 210px;
+  width: 222px;
   flex: none;
-  border-radius: 14px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #2a1712, #120b09);
-  border: 1px solid var(--line);
-  transition: transform .4s var(--ease), border-color .3s, box-shadow .3s;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
 
-.pv-player:hover {
-  transform: translateY(-6px) rotate(-1deg);
-  border-color: var(--lava);
-  box-shadow: 0 20px 40px -18px rgba(255, 90, 31, .6);
+.pv-player-crest {
+  position: relative;
+  z-index: 3;
+  width: 92px;
+  margin: 0 auto -6px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 #090b10);
+}
+
+.pv-crew-crest-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.pv-player-frame {
+  position: relative;
+  z-index: 2;
+  padding: 12px 10px 12px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, var(--t-surface2, #1d222d), var(--t-surface, #13161e));
+  border: 4px solid var(--t-border);
+  box-shadow:
+    inset 3px 3px 0 var(--t-hi),
+    inset -3px -3px 0 var(--t-lo),
+    0 0 0 3px #090b10,
+    0 7px 0 #090b10;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.pv-player-frame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--t-drip);
+  opacity: .92;
+  pointer-events: none;
+}
+
+.pv-player-frame .pv-mc-corners i {
+  background: var(--t-accent);
+  opacity: .95;
+}
+
+.pv-player:hover .pv-player-frame {
+  border-color: var(--t-hi);
+}
+
+.pv-player-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: #0b0d12;
+  border: 1px solid var(--t-border);
+  font: 600 9px/1 var(--f-label);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--t-accent);
+}
+
+.pv-player-tag i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+}
+
+.pv-player.is-tba .pv-player-tag {
+  color: #94a3b8;
+  border-color: #334155;
+}
+
+.pv-player.is-tba .pv-player-tag i {
+  background: #f59e0b;
+  box-shadow: 0 0 6px #f59e0b;
+}
+
+/* Oak Item-Frame Portrait Window */
+.pv-player-portrait {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #593a20;
+  background: #14171f;
+  box-shadow: 0 0 0 2px #1c1006, inset 0 0 0 2px #2b1a0c;
 }
 
 .pv-player canvas,
@@ -4212,50 +4515,50 @@ body.pv-in-void .pv-progress i {
   aspect-ratio: 1;
   image-rendering: pixelated;
   object-fit: cover;
-  background: #241410;
+  background: #191d26;
 }
 
-.pv-player-tag {
+.pv-player.is-tba canvas,
+.pv-player.is-tba img {
+  filter: grayscale(.85) brightness(.32) contrast(1.1);
+}
+
+.pv-player-mystery {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 1;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(10, 6, 5, .8);
-  font: 400 9px/1 var(--f-label);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--soul);
-}
-
-.pv-player.is-tba canvas {
-  filter: grayscale(1) brightness(.5);
-}
-
-.pv-player.is-tba .pv-player-tag {
-  color: var(--dim);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 40px/1 'Pixelify Sans', var(--f-pixel);
+  color: var(--t-accent);
+  text-shadow: 0 3px 0 #090b10;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 12px);
+  animation: pv-hearth 1.8s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
 .pv-player figcaption {
-  padding: 12px 14px 14px;
+  padding: 11px 4px 2px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .pv-player figcaption b {
-  font: 600 15px/1.25 var(--f-body);
+  font: 700 15px/1.25 var(--f-body);
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .8);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pv-player figcaption span {
-  font: 400 10px/1.3 var(--f-label);
+  font: 600 10px/1.3 var(--f-label);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--lava);
+  color: var(--t-role);
 }
 
 /* ---------- Past events (horizontal village in the End, scroll-driven) ---------- */
@@ -5908,6 +6211,8 @@ body.pv-in-void .pv-progress i {
 .pv-off .pv-podium::before,
 .pv-off .pv-orbit,
 .pv-off .pv-biome-pulse,
+.pv-off .pv-crew-glow,
+.pv-off .pv-player-mystery,
 .pv-off .pv-quest-icon,
 .pv-off .pv-quest-orb::before,
 .pv-off .pv-contact-portal-glow,
@@ -7919,7 +8224,7 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-film {
-    margin-top: 24vh;
+    margin-top: 22vh;
   }
 
   .pv-slot-crew {
@@ -7930,7 +8235,17 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-player {
-    width: 160px;
+    width: 172px;
+  }
+
+  .pv-player-crest {
+    width: 74px;
+    margin-bottom: -5px;
+  }
+
+  .pv-player-frame {
+    padding: 8px 8px 10px;
+    border-width: 3px;
   }
 
   .pv-slot-past {
@@ -8439,6 +8754,7 @@ html.pv-lite .pv-void-copy,
 html.pv-lite .pv-quest-orb,
 html.pv-lite .pv-orbit::after,
 html.pv-lite .pv-awards-head .pv-h,
+html.pv-lite .pv-crew-head .pv-h,
 html.pv-lite .pv-contact-head .pv-h {
   filter: none;
 }
