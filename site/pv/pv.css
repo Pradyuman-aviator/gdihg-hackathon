@@ -880,7 +880,7 @@ body.pv-on [data-split].in .pv-ch {
 
 /* At the top, report background loading without covering the page.
    Once the visitor scrolls, the same track shows reading progress. */
-.pv-bar.is-top ~ .pv-progress::before {
+.pv-bar.is-top~.pv-progress::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1334,9 +1334,21 @@ body.pv-in-void .pv-progress i {
 }
 
 @keyframes pv-wm-glint {
-  0%, 72% { transform: translate3d(0, 0, 0) skewX(-20deg); opacity: 0; }
-  78% { opacity: 1; }
-  100% { transform: translate3d(520%, 0, 0) skewX(-20deg); opacity: 0; }
+
+  0%,
+  72% {
+    transform: translate3d(0, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+
+  78% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate3d(520%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
 }
 
 .pv-wordmark::before {
@@ -2768,7 +2780,8 @@ body.pv-in-void .pv-progress i {
   transform: scale(calc(1.02 + var(--awards-p, 0) * .05)) translate3d(0, calc((var(--awards-p, .5) - .5) * -22px), 0);
 }
 
-@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
   .pv-awards-media {
     background-image: url("../../assets/awards-mobile.webp");
     background-position: center 44%;
@@ -2787,8 +2800,15 @@ body.pv-in-void .pv-progress i {
 }
 
 @keyframes pv-vault-breathe {
-  0%, 100% { opacity: .76; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: .76;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .pv-awards-fx {
@@ -2816,6 +2836,7 @@ body.pv-in-void .pv-progress i {
 }
 
 @media (min-width: 900px) and (min-height: 560px) {
+
   .pv-awards::before,
   .pv-awards::after {
     content: none;
@@ -3547,14 +3568,37 @@ body.pv-in-void .pv-progress i {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ore, #d6bd86) 65%, transparent));
 }
 
-[data-ore="gold"] { --ore: #f7be16; }
-[data-ore="netherite"] { --ore: #d6bd86; }
-[data-ore="diamond"] { --ore: #4fd1c5; }
-[data-ore="copper"] { --ore: #eba071; }
-[data-ore="emerald"] { --ore: #2ecc71; }
-[data-ore="amethyst"] { --ore: #b388ff; }
-[data-ore="redstone"] { --ore: #ff6b78; }
-[data-ore="lapis"] { --ore: #5b94ff; }
+[data-ore="gold"] {
+  --ore: #f7be16;
+}
+
+[data-ore="netherite"] {
+  --ore: #d6bd86;
+}
+
+[data-ore="diamond"] {
+  --ore: #4fd1c5;
+}
+
+[data-ore="copper"] {
+  --ore: #eba071;
+}
+
+[data-ore="emerald"] {
+  --ore: #2ecc71;
+}
+
+[data-ore="amethyst"] {
+  --ore: #b388ff;
+}
+
+[data-ore="redstone"] {
+  --ore: #ff6b78;
+}
+
+[data-ore="lapis"] {
+  --ore: #5b94ff;
+}
 
 .pv-prize.p1 .pv-pedestal-ore {
   width: 14px;
@@ -3606,15 +3650,41 @@ body.pv-in-void .pv-progress i {
   image-rendering: pixelated;
 }
 
-.pv-cube:nth-child(1) { top: 28%; }
-.pv-cube:nth-child(2) { top: 64%; }
-.pv-cube:nth-child(3) { top: 18%; }
-.pv-cube:nth-child(4) { top: 72%; }
-.pv-cube:nth-child(5) { top: 14%; }
-.pv-cube:nth-child(6) { top: 58%; }
-.pv-cube:nth-child(7) { top: 24%; }
-.pv-cube:nth-child(8) { top: 68%; }
-.pv-cube:nth-child(9) { top: 34%; }
+.pv-cube:nth-child(1) {
+  top: 28%;
+}
+
+.pv-cube:nth-child(2) {
+  top: 64%;
+}
+
+.pv-cube:nth-child(3) {
+  top: 18%;
+}
+
+.pv-cube:nth-child(4) {
+  top: 72%;
+}
+
+.pv-cube:nth-child(5) {
+  top: 14%;
+}
+
+.pv-cube:nth-child(6) {
+  top: 58%;
+}
+
+.pv-cube:nth-child(7) {
+  top: 24%;
+}
+
+.pv-cube:nth-child(8) {
+  top: 68%;
+}
+
+.pv-cube:nth-child(9) {
+  top: 34%;
+}
 
 @keyframes pv-float {
 
@@ -4159,7 +4229,8 @@ body.pv-in-void .pv-progress i {
   filter: brightness(.88) contrast(1.06) saturate(1.1);
 }
 
-@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
   .pv-crew.pv-near .pv-crew-media {
     background-image: url("../../assets/crew-mobile.webp");
     background-position: center 44%;
@@ -4203,6 +4274,7 @@ body.pv-in-void .pv-progress i {
 
 .pv-crew-head {
   margin-bottom: 14px;
+  max-width: min(620px, 100%);
 }
 
 .pv-crew-head .pv-kicker {
@@ -4251,8 +4323,8 @@ body.pv-in-void .pv-progress i {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  padding: 5px 12px;
+  margin: 18px 0 0;
+  padding: 6px 14px;
   border-radius: 2px;
   background: #141720;
   border: 2px solid #374151;
@@ -4271,15 +4343,15 @@ body.pv-in-void .pv-progress i {
 .pv-film {
   position: relative;
   z-index: 2;
-  margin-top: clamp(160px, 26vh, 260px);
+  margin-top: clamp(220px, 32vh, 300px);
 }
 
 .pv-slot-crew {
   position: absolute;
-  left: clamp(18px, 22vw, 340px);
+  right: clamp(24px, 14vw, 220px);
   bottom: calc(100% - 4px);
   width: 200px;
-  height: clamp(170px, 30vh, 280px);
+  height: clamp(145px, 22vh, 215px);
   z-index: 3;
 }
 
@@ -4603,7 +4675,8 @@ body.pv-in-void .pv-progress i {
     linear-gradient(180deg, transparent 0%, rgba(16, 8, 28, .3) 22%, rgba(16, 8, 28, .12) 48%, rgba(16, 8, 28, .22) 74%, rgba(14, 8, 24, .36) 88%, transparent 100%);
 }
 
-@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+@media (max-aspect-ratio: 4/5),
+(max-width: 760px) {
   .pv-past.pv-near .pv-past-bg {
     background-image: url("../../assets/echoes-mobile.png");
     background-image: image-set(url("../../assets/echoes-mobile.webp") type("image/webp"), url("../../assets/echoes-mobile.png") type("image/png"));
@@ -5035,19 +5108,43 @@ body.pv-in-void .pv-progress i {
 }
 
 @keyframes pv-sway {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(2.5deg); }
-  75% { transform: rotate(-2.5deg); }
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(2.5deg);
+  }
+
+  75% {
+    transform: rotate(-2.5deg);
+  }
 }
 
 @keyframes pv-smoke {
-  0% { transform: translateY(0); opacity: .75; }
-  100% { transform: translateY(-6px); opacity: 0; }
+  0% {
+    transform: translateY(0);
+    opacity: .75;
+  }
+
+  100% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
 }
 
 @keyframes pv-hearth {
-  from { opacity: .85; filter: brightness(.96); }
-  to { opacity: 1; filter: brightness(1.18); }
+  from {
+    opacity: .85;
+    filter: brightness(.96);
+  }
+
+  to {
+    opacity: 1;
+    filter: brightness(1.18);
+  }
 }
 
 .pv-ledge {
@@ -5573,10 +5670,13 @@ body.pv-in-void .pv-progress i {
 }
 
 @keyframes pv-nether-breathe {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     opacity: .72;
   }
+
   50% {
     transform: scale(1.06);
     opacity: 1;
@@ -5587,9 +5687,11 @@ body.pv-in-void .pv-progress i {
   0% {
     opacity: .68;
   }
+
   50% {
     opacity: .96;
   }
+
   100% {
     opacity: .78;
   }
@@ -5797,6 +5899,7 @@ body.pv-in-void .pv-progress i {
   0% {
     background-position: 0% 50%;
   }
+
   100% {
     background-position: 200% 50%;
   }
@@ -6228,6 +6331,7 @@ body.pv-in-void .pv-progress i {
 }
 
 @media (hover: none) and (max-width: 760px) {
+
   .pv-off *:not(.pv-slot),
   .pv-off *:not(.pv-slot)::before,
   .pv-off *:not(.pv-slot)::after {
@@ -6639,12 +6743,10 @@ body.pv-in-void .pv-progress i {
 
 .pv-tl-item.is-past.is-active .pv-tl-card::before {
   opacity: 1;
-  background: radial-gradient(
-    ellipse 54% 115% at var(--spot-x) 50%,
-    rgba(94, 234, 212, .22),
-    rgba(16, 185, 129, .10) 42%,
-    transparent 78%
-  ), linear-gradient(125deg, rgba(12, 34, 48, .88) 0%, rgba(8, 22, 36, .82) 55%, rgba(10, 32, 42, .88) 100%);
+  background: radial-gradient(ellipse 54% 115% at var(--spot-x) 50%,
+      rgba(94, 234, 212, .22),
+      rgba(16, 185, 129, .10) 42%,
+      transparent 78%), linear-gradient(125deg, rgba(12, 34, 48, .88) 0%, rgba(8, 22, 36, .82) 55%, rgba(10, 32, 42, .88) 100%);
 }
 
 .pv-tl-item.is-past.is-active .pv-tl-card h3 {
@@ -7740,7 +7842,9 @@ body.pv-in-void .pv-progress i {
     margin-bottom: 22px;
   }
 
-  .pv-count:empty { min-height: 60px; }
+  .pv-count:empty {
+    min-height: 60px;
+  }
 
   .pv-unit {
     width: auto;
@@ -8224,14 +8328,15 @@ body.pv-in-void .pv-progress i {
   }
 
   .pv-film {
-    margin-top: 22vh;
+    margin-top: clamp(200px, 28vh, 250px);
   }
 
   .pv-slot-crew {
     left: 50%;
+    right: auto;
     transform: translateX(-50%);
     width: 120px;
-    height: 20vh;
+    height: clamp(118px, 16vh, 148px);
   }
 
   .pv-player {
@@ -9053,6 +9158,7 @@ html.pv-lite body.pv-on [data-r="scale"].in {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .pv-quest-front,
   .pv-quest-go,
   .pv-quest-go b {
