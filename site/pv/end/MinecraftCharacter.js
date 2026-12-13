@@ -53,38 +53,53 @@ function buildPlayer(material) {
   };
 }
 
-// The default skin until the PNG is fetched and decoded, then the PNG if it
-// is a 64×64 skin. fetch and createImageBitmap work in a worker; Image does not.
-function skinTexture(skinUrl) {
+// The skin PNG once it is fetched and decoded. Until then the texture is blank
+// and `ready` is false, so the character stays hidden rather than appearing in
+// the engine's default skin (a green hoodie) and changing clothes mid-fall, as
+// the runner above wears the PNG. If the PNG fails or is not 64×64, the default
+// skin is painted instead. onReady runs once either is in the texture. fetch
+// and createImageBitmap work in a worker; Image does not.
+function skinTexture(skinUrl, onReady) {
   const canvas = makeCanvas(64, 64);
   const ctx = canvas.getContext('2d');
-  paintSkin(ctx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;
-  if (skinUrl) {
-    fetch(skinUrl)
-      .then(res => (res.ok ? res.blob() : null))
-      .then(blob => blob && createImageBitmap(blob))
-      .then(img => {
-        if (!img || img.width !== 64 || img.height !== 64) return;
-        ctx.clearRect(0, 0, 64, 64);
-        ctx.drawImage(img, 0, 0);
-        img.close();
-        tex.needsUpdate = true;
-      })
-      .catch(() => console.warn('Skin not found:', skinUrl));
-  }
-  return tex;
+  const skin = { tex, ready: false };
+  const done = img => {
+    if (img) ctx.drawImage(img, 0, 0);
+    else paintSkin(ctx);
+    img?.close();
+    tex.needsUpdate = true;
+    skin.ready = true;
+    onReady?.();
+  };
+  // Later, as when the PNG loads: the caller's onReady may use state it has not set up yet.
+  if (!skinUrl) { Promise.resolve().then(() => done(null)); return skin; }
+  fetch(skinUrl)
+    .then(res => (res.ok ? res.blob() : null))
+    .then(blob => blob && createImageBitmap(blob))
+    .then(img => {
+      if (img && img.width === 64 && img.height === 64) return done(img);
+      img?.close();
+      console.warn(img ? 'Not a 64×64 skin:' : 'Skin not found:', skinUrl);
+      done(null);
+    })
+    .catch(() => { console.warn('Skin not found:', skinUrl); done(null); });
+  return skin;
 }
 
-export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane = null } = {}) {
+export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane = null, onSkin } = {}) {
+  // The group stays visible until the first update() so that the shader
+  // warm-up in EndWorld.js, which skips hidden objects, compiles it. The blank
+  // texture is fully transparent and alphaTest discards it, so nothing shows.
   const group = new THREE.Group();
 
   // MeshStandardMaterial for crisp directional + purple under-lighting.
-  const skinTex = skinTexture(skinUrl);
+  const skin = skinTexture(skinUrl, onSkin);
+  const skinTex = skin.tex;
   const litMat = new THREE.MeshStandardMaterial({
     map: skinTex,
     alphaTest: 0.5,
@@ -125,7 +140,7 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
       // Handoff window: hidden while mascot.js jumps across #contact -> #void (progress <= 0.03),
       // then falls cleanly from mid-air directly DOWN through the portal vortex (0.03 -> 0.44),
       // hiding cleanly once submerged before "See you inside PeakHacks" emerges.
-      if (progress <= 0.03 || progress >= 0.45) {
+      if (!skin.ready || progress <= 0.03 || progress >= 0.45) {
         group.visible = false;
         return;
       }

@@ -60,7 +60,8 @@ export function createEndWorld(canvas, {
   scene.add(portal.group);
 
   const portalClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.73);
-  const character = createMinecraftCharacter(skinUrl, { clipPlane: portalClipPlane });
+  // With reduced motion only a change draws a frame; the skin arriving is one.
+  const character = createMinecraftCharacter(skinUrl, { clipPlane: portalClipPlane, onSkin: () => { needsStaticFrame = true; } });
   character.group.position.set(0, 3.25, 0.12);
   scene.add(character.group);
 
