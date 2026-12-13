@@ -434,7 +434,8 @@ export async function initMascot(root, { skin = '' } = {}) {
     const sx = S.x, syy = S.y - y, hp = S.h;
     visible = syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
     if (visible) S.entering = false;
-    const portalReached = inCrater || (travel === 'jump' && B?.mode === 'crater' && k >= 0.88) || signals.voidP > 0;
+    const nearVoid = A.mode === 'crater' || (travel && !far && B?.mode === 'crater');
+    const portalReached = nearVoid && (inCrater || (travel === 'jump' && B?.mode === 'crater' && k >= 0.88) || signals.voidRaw > 0.01);
     const handed = portalReached && signals.endReady;
     if (handed !== signals.portalHanded) {
       signals.portalHanded = handed;

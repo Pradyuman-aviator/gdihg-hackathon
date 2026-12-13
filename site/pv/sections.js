@@ -24,7 +24,7 @@ function widthOf(el) {
   return () => w;
 }
 
-export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
+export const signals = { tlSide: 0, railV: 0, voidP: 0, voidRaw: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
 
 // ---------- Bar, menu, progress, in-page links ----------
 function bar(root) {
@@ -820,8 +820,9 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     return false;
   });
 
-  track($('.pv-void-pin', sec), p => {
+  track($('.pv-void-pin', sec), (p, raw) => {
     signals.voidP = p;
+    signals.voidRaw = raw;
     pendingP = p;
     endScene?.setProgress(p);
     // Wait until the character has plummeted deep into the End Portal before emerging the headline.
