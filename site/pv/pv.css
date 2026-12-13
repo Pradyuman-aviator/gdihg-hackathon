@@ -4569,6 +4569,11 @@ body.pv-in-void .pv-progress i {
   background: #191d26;
 }
 
+.pv-player img.pv-player-photo {
+  image-rendering: auto;
+  object-position: center 20%;
+}
+
 .pv-player.is-tba canvas,
 .pv-player.is-tba img {
   filter: grayscale(.85) brightness(.32) contrast(1.1);
@@ -4597,7 +4602,8 @@ body.pv-in-void .pv-progress i {
 }
 
 .pv-player figcaption b {
-  font: 700 15px/1.25 var(--f-body);
+  font: 700 13px/1.25 var(--f-body);
+  letter-spacing: -.01em;
   color: #ffffff;
   text-shadow: 0 2px 0 rgba(0, 0, 0, .8);
   white-space: nowrap;

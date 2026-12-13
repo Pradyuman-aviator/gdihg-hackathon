@@ -631,9 +631,11 @@ function awardsHTML(c) {
 const CREW_RANKS = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
 
 function crewRank(role = '', idx = 0) {
-  if (/lead\s*organis|lead\s*organiz|head|captain|convener/i.test(role)) return 'r1';
+  if (/^co-?lead$|^lead$|lead\s*organi[sz]|head|captain|convener/i.test(role)) return 'r1';
   if (/tech|dev|engineer|system|web|ai/i.test(role)) return 'r2';
-  if (/coord|ops|manage|community|outreach|sponsor/i.test(role)) return 'r3';
+  if (/pr\b|outreach|sponsor|community/i.test(role)) return 'r6';
+  if (/operations|ops/i.test(role)) return 'r5';
+  if (/coord|manage/i.test(role)) return 'r3';
   if (/design|ui|ux|art|creative|media/i.test(role)) return 'r4';
   return CREW_RANKS[idx % CREW_RANKS.length];
 }
@@ -727,7 +729,9 @@ const CREW_CRESTS = {
 function crewHTML(c) {
   const people = [
     ...TEAM.map(p => ({ ...p })),
-    ...c.roles.filter(r => !TEAM.some(t => t.role === r.role.replace(/s$/, ''))).map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
+    ...c.roles
+      .filter(r => !TEAM.some(t => t.name === r.name && t.role === r.role))
+      .map(r => ({ name: /^team$/i.test(r.name) ? 'Announcing soon' : r.name, role: r.role, tba: /^team$/i.test(r.name) })),
   ];
   const card = (p, i) => {
     const rank = crewRank(p.role, i);
@@ -738,7 +742,7 @@ function crewHTML(c) {
         <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pv-player-tag"><i></i>${p.tba ? 'Slot locked' : 'Player ready'}</span>
         <div class="pv-player-portrait">
-          ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" width="400" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
+          ${p.photo ? `<img class="pv-player-photo" src="${esc(p.photo)}" alt="${esc(p.name)} — ${esc(p.role)}" decoding="async" width="500" height="500">` : `<canvas data-face="${esc(p.name)}" width="8" height="8"></canvas>`}
           ${p.tba && !p.photo ? '<span class="pv-player-mystery" aria-hidden="true">?</span>' : ''}
         </div>
         <figcaption><b>${esc(p.name)}</b><span>${esc(p.role)}</span></figcaption>
