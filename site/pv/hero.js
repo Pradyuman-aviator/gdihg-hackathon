@@ -1,6 +1,7 @@
-// Page-view countdown, snow and scroll parallax.
+// Page-view countdown, snow, scroll parallax and the living wordmark (logo.js).
 import { onFrame, onLite, reduced, state } from './scroll.js';
 import { setText } from './fx.js';
+import { initLogo } from './logo.js';
 
 // ---------- Countdown ----------
 function countdown(el) {
@@ -34,22 +35,9 @@ export function initHero(root) {
   const hero = root.querySelector('.pv-hero');
   if (!hero) return;
   countdown(hero.querySelector('.pv-count'));
-  initWordmarkGlint(hero);
   initParallax(hero);
   initSnow(hero);
-}
-
-// GPU-composited diagonal glint sweep masked by the static wordmark artwork,
-// replacing per-path SVG opacity animation that repainted the drop-shadowed wordmark.
-function initWordmarkGlint(hero) {
-  if (reduced) return;
-  const wm = hero.querySelector('.pv-wordmark');
-  if (!wm || wm.querySelector('.pv-wordmark-glint')) return;
-  const glint = document.createElement('div');
-  glint.className = 'pv-wordmark-glint';
-  glint.setAttribute('aria-hidden', 'true');
-  glint.append(document.createElement('i'));
-  wm.append(glint);
+  initLogo(hero);
 }
 
 function makeFlakeSprite(rgb) {
