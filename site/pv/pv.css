@@ -1197,6 +1197,112 @@ body.pv-in-void .pv-progress i {
   background: #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
 }
 
+/* The wind catches the character's cape. A box with the artwork's aspect ratio
+   repeats the cover sizing and background-position above (left/top move it by p%
+   of the container, translate by -p% of itself), so a sprite placed in % of this
+   box sits exactly on the painted cape at every screen size and follows the scroll
+   zoom with it. hero-cape.webp holds two tiles: the cut-out cape on top, and below
+   it the backdrop that the cape covers, painted only in a band along its edges, so
+   the cape can move off its painted copy without showing it twice. */
+.pv-hero-art {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 1540 / 867;
+  translate: -50% -42%;
+}
+
+.pv-hero-art::before,
+.pv-hero-cape {
+  content: "";
+  position: absolute;
+  left: 12.3377%;
+  top: 52.7105%;
+  width: 10.1299%;
+  height: 17.3010%;
+}
+
+.pv-hero-art::before {
+  background: url("../../assets/hero-cape.webp") 0 100% / 100% 200% no-repeat;
+}
+
+/* Two slow loops of different lengths make the gusts irregular. Both pivot on the
+   shoulder where the cape meets the sword arm, so the collar stays put and the hem
+   travels furthest. Only transforms animate: the cape gets its own compositor layer
+   and the page never repaints for it. */
+.pv-hero-cape {
+  transform-origin: 96.8% 3%;
+  animation: pv-cape-gust 5.3s ease-in-out infinite;
+}
+
+.pv-hero-cape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/hero-cape.webp") 0 0 / 100% 200% no-repeat;
+  transform-origin: 96.8% 3%;
+  animation: pv-cape-flutter 3.1s ease-in-out infinite;
+}
+
+@keyframes pv-cape-gust {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: skewX(-1.6deg) scale(1.016, .985);
+  }
+
+  31% {
+    transform: skewX(-.9deg) scale(1.008, .993);
+  }
+
+  52% {
+    transform: skewX(-2.4deg) scale(1.025, .975);
+  }
+
+  70% {
+    transform: skewX(-.6deg) scale(1.004, .996);
+  }
+
+  84% {
+    transform: skewX(.5deg) scale(1, 1.004);
+  }
+}
+
+@keyframes pv-cape-flutter {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: rotate(.8deg);
+  }
+
+  55% {
+    transform: rotate(.15deg);
+  }
+
+  78% {
+    transform: rotate(-.8deg);
+  }
+}
+
+/* Slow devices and reduced motion keep the painted cape alone. */
+html.pv-lite .pv-hero-art {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-hero-art {
+    display: none;
+  }
+}
+
 /* hero.js fades this in gently as the page scrolls away. */
 .pv-hero-dim {
   position: absolute;
@@ -2176,6 +2282,25 @@ body.pv-in-void .pv-progress i {
     background-image: url("../../assets/hero-mobile.webp");
     background-position: center 40%;
     transform-origin: 50% 40%;
+  }
+
+  .pv-hero-art {
+    top: 40%;
+    aspect-ratio: 810 / 1439;
+    translate: -50% -40%;
+  }
+
+  .pv-hero-art::before,
+  .pv-hero-cape {
+    left: 7.2840%;
+    top: 57.4010%;
+    width: 22.5926%;
+    height: 11.7443%;
+  }
+
+  .pv-hero-art::before,
+  .pv-hero-cape::before {
+    background-image: url("../../assets/hero-cape-mobile.webp");
   }
 }
 
@@ -6511,7 +6636,9 @@ body.pv-in-void .pv-progress i {
 .pv-off .pv-bldg-smoke,
 .pv-off .pv-bldg-forge,
 .pv-off .pv-bldg-torch,
-.pv-off .pv-bldg-lantern {
+.pv-off .pv-bldg-lantern,
+.pv-off .pv-hero-cape,
+.pv-off .pv-hero-cape::before {
   animation-play-state: paused !important;
 }
 
