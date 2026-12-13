@@ -35,9 +35,29 @@ export function initHero(root) {
   const hero = root.querySelector('.pv-hero');
   if (!hero) return;
   countdown(hero.querySelector('.pv-count'));
+  initAurora(hero);
   initParallax(hero);
   initSnow(hero);
   initLogo(hero);
+}
+
+// The moving aurora (pv.css, .pv-sky-art) waits until the page has loaded and
+// is idle, so it never competes with the hero artwork. Both of its images are
+// decoded before the class goes on, so sky and curtains appear in the same
+// frame; at rest they match the artwork. Reduced motion keeps the baked aurora.
+function initAurora(hero) {
+  if (reduced || !hero.querySelector('.pv-sky-art')) return;
+  const start = () => {
+    const base = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'assets/hero-aurora-mobile' : 'assets/hero-aurora';
+    Promise.all([`${base}-sky.webp`, `${base}.webp`].map(src => {
+      const img = new Image();
+      img.src = src;
+      return img.decode();
+    })).then(() => hero.classList.add('pv-sky-aurora-on'), () => {});
+  };
+  const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(start, { timeout: 3000 });
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
 }
 
 function makeFlakeSprite(rgb) {

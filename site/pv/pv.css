@@ -1528,6 +1528,246 @@ html.pv-lite .pv-hero-dragon {
   content: none;
 }
 
+/* The artwork's own aurora moves. hero-aurora-sky.webp is the sky behind the
+   curtains with the aurora painted out (feathered, never over the castle, beam,
+   clouds or dragon) and hero-aurora.webp holds the curtains themselves, cut
+   into ten overlapping windows stacked in two sheets. .pv-sky-art repeats the
+   media's cover box, so at rest sky + windows reproduce the artwork and nothing
+   jumps when hero.js adds .pv-sky-aurora-on (page idle, both images decoded).
+   Each window then stretches, leans and dims a little after the one to its
+   left, so a wave runs along the curtains, and all of them drift sideways
+   together. Only transform, translate and opacity animate, and a moving curtain
+   only ever uncovers aurora-free sky. */
+.pv-sky-art {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 1540 / 867;
+  translate: -50% -42%;
+  pointer-events: none;
+}
+
+.pv-sky-aurora,
+.pv-sky-aurora i,
+.pv-sky-aurora i::before,
+.pv-sky-aurora i::after {
+  position: absolute;
+}
+
+/* The sky sits on the five <i> as vertical slices. One element-sized sky
+   image would become a late Largest Contentful Paint candidate; slices are
+   smaller than the wordmark, so LCP stays on the artwork. */
+.pv-sky-aurora i {
+  top: 0;
+  width: 20.2%;
+  height: 100%;
+  background: no-repeat 0 0 / 495.05% 100%;
+}
+
+.pv-sky-aurora i:nth-child(1) {
+  left: -0.1%;
+  background-position: -0.125% 0;
+}
+
+.pv-sky-aurora i:nth-child(2) {
+  left: 19.9%;
+  background-position: 24.937% 0;
+}
+
+.pv-sky-aurora i:nth-child(3) {
+  left: 39.9%;
+  background-position: 50% 0;
+}
+
+.pv-sky-aurora i:nth-child(4) {
+  left: 59.9%;
+  background-position: 75.063% 0;
+}
+
+.pv-sky-aurora i:nth-child(5) {
+  left: 79.9%;
+  background-position: 100.125% 0;
+}
+
+/* z-index 1 paints every window above all five sky slices, in window order. */
+.pv-sky-aurora i::before,
+.pv-sky-aurora i::after {
+  content: "";
+  top: 0;
+  z-index: 1;
+  height: 100%;
+  background: no-repeat;
+}
+
+/* Only the current artwork's pair downloads: the portrait block swaps both. */
+.pv-sky-aurora-on .pv-sky-aurora i {
+  background-image: url("../../assets/hero-aurora-sky.webp");
+}
+
+.pv-sky-aurora-on .pv-sky-aurora i::before,
+.pv-sky-aurora-on .pv-sky-aurora i::after {
+  background-image: url("../../assets/hero-aurora.webp");
+}
+
+/* Where the aurora box and each window sit in the artwork, and which part of
+   the curtain sheet each window shows; measured when the images were cut. */
+.pv-sky-aurora {
+  left: 21.039%;
+  top: 0%;
+  width: 74.286%;
+  height: 39.677%;
+}
+
+.pv-sky-aurora i:nth-child(1)::before {
+  left: 0%;
+  width: 62.798%;
+  background-size: 796.203% 202.116%;
+  background-position: 0% 0;
+  transform-origin: 50% 30.688%;
+}
+
+.pv-sky-aurora i:nth-child(1)::after {
+  left: 33.386%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 7.91% 100%;
+  transform-origin: 50% 47.619%;
+}
+
+.pv-sky-aurora i:nth-child(2)::before {
+  left: -18.124%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 19.397% 0;
+  transform-origin: 50% 65.079%;
+}
+
+.pv-sky-aurora i:nth-child(2)::after {
+  left: 30.366%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 30.885% 100%;
+  transform-origin: 50% 73.016%;
+}
+
+.pv-sky-aurora i:nth-child(3)::before {
+  left: -21.94%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 42.185% 0;
+  transform-origin: 50% 74.074%;
+}
+
+.pv-sky-aurora i:nth-child(3)::after {
+  left: 26.55%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 53.672% 100%;
+  transform-origin: 50% 42.857%;
+}
+
+.pv-sky-aurora i:nth-child(4)::before {
+  left: -24.96%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 65.16% 0;
+  transform-origin: 50% 37.566%;
+}
+
+.pv-sky-aurora i:nth-child(4)::after {
+  left: 23.529%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 76.648% 100%;
+  transform-origin: 50% 58.73%;
+}
+
+.pv-sky-aurora i:nth-child(5)::before {
+  left: -27.981%;
+  width: 77.107%;
+  background-size: 648.454% 202.116%;
+  background-position: 87.97% 0;
+  transform-origin: 50% 51.323%;
+}
+
+.pv-sky-aurora i:nth-child(5)::after {
+  left: 20.509%;
+  width: 79.491%;
+  background-size: 629% 202.116%;
+  background-position: 100% 100%;
+  transform-origin: 50% 34.392%;
+}
+
+/* Positive delays: every window starts from rest, so the wave sets off from the
+   left without a jump. Lite mode keeps it; it costs the main thread nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-sky-aurora-on .pv-sky-aurora i::before,
+  .pv-sky-aurora-on .pv-sky-aurora i::after {
+    animation: pv-sky-aurora-ripple 6.4s ease-in-out infinite, pv-sky-aurora-shimmer 3.8s ease-in-out infinite,
+      pv-sky-aurora-sway 17s ease-in-out infinite alternate;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::before {
+    animation-delay: 0s, .30s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::after {
+    animation-delay: .32s, .51s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::before {
+    animation-delay: .64s, .72s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::after {
+    animation-delay: .96s, .93s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::before {
+    animation-delay: 1.28s, 1.14s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::after {
+    animation-delay: 1.60s, 1.35s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::before {
+    animation-delay: 1.92s, 1.56s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::after {
+    animation-delay: 2.24s, 1.77s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::before {
+    animation-delay: 2.56s, 1.98s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::after {
+    animation-delay: 2.88s, 2.19s, 0s;
+  }
+}
+
+@keyframes pv-sky-aurora-ripple {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-.8%) scaleY(1.07) skewX(-1.5deg); }
+  60% { transform: translateY(.4%) scaleY(.96) skewX(1deg); }
+  80% { transform: translateY(-.2%) scaleY(1.03) skewX(.5deg); }
+}
+
+@keyframes pv-sky-aurora-shimmer {
+  0%, 100% { opacity: 1; }
+  40% { opacity: .74; }
+  70% { opacity: .92; }
+}
+
+/* translate, separate from the ripple's transform, so both apply at once. */
+@keyframes pv-sky-aurora-sway {
+  to { translate: -.6vw 0; }
+}
+
 .pv-hero-inner {
   position: relative;
   width: min(1020px, 100%);
@@ -2480,7 +2720,8 @@ html.pv-lite .pv-hero-dragon {
     transform-origin: 50% 40%;
   }
 
-  .pv-hero-art {
+  .pv-hero-art,
+  .pv-sky-art {
     top: 40%;
     aspect-ratio: 810 / 1439;
     translate: -50% -40%;
@@ -2536,6 +2777,102 @@ html.pv-lite .pv-hero-dragon {
 
   .pv-hero-dragon i:first-child {
     transform-origin: 34.653% 55.645%;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i {
+    background-image: url("../../assets/hero-aurora-mobile-sky.webp");
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i::before,
+  .pv-sky-aurora-on .pv-sky-aurora i::after {
+    background-image: url("../../assets/hero-aurora-mobile.webp");
+  }
+
+  .pv-sky-aurora {
+    left: 4.444%;
+    top: 0%;
+    width: 89.877%;
+    height: 41.696%;
+  }
+
+  .pv-sky-aurora i:nth-child(1)::before {
+    left: 0%;
+    width: 82.418%;
+    background-size: 606.667% 201.333%;
+    background-position: 0% 0;
+    transform-origin: 50% 83%;
+  }
+
+  .pv-sky-aurora i:nth-child(1)::after {
+    left: 54.945%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 12.862% 100%;
+    transform-origin: 50% 81.667%;
+  }
+
+  .pv-sky-aurora i:nth-child(2)::before {
+    left: -1.099%;
+    width: 74.176%;
+    background-size: 674.074% 201.333%;
+    background-position: 23.226% 0;
+    transform-origin: 50% 66.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(2)::after {
+    left: 45.604%;
+    width: 71.429%;
+    background-size: 700% 201.333%;
+    background-position: 33.974% 100%;
+    transform-origin: 50% 72%;
+  }
+
+  .pv-sky-aurora i:nth-child(3)::before {
+    left: -10.44%;
+    width: 74.176%;
+    background-size: 674.074% 201.333%;
+    background-position: 44.516% 0;
+    transform-origin: 50% 72%;
+  }
+
+  .pv-sky-aurora i:nth-child(3)::after {
+    left: 34.89%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 54.984% 100%;
+    transform-origin: 50% 69.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(4)::before {
+    left: -19.78%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 65.595% 0;
+    transform-origin: 50% 62.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(4)::after {
+    left: 25.549%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 76.206% 100%;
+    transform-origin: 50% 62.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(5)::before {
+    left: -29.121%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 86.817% 0;
+    transform-origin: 50% 74.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(5)::after {
+    left: 14.835%;
+    width: 85.165%;
+    background-size: 587.097% 201.333%;
+    background-position: 100% 100%;
+    transform-origin: 50% 80%;
   }
 }
 
@@ -6857,6 +7194,8 @@ html.pv-lite .pv-hero-dragon {
 .pv-off .pv-glyph-face::after,
 .pv-off .pv-fin-aurora > span,
 .pv-off .pv-fin-portal > span,
+.pv-off .pv-sky-aurora i::before,
+.pv-off .pv-sky-aurora i::after,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
 .pv-off .pv-streak,
