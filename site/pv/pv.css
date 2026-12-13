@@ -1198,6 +1198,304 @@ body.pv-in-void .pv-progress i {
   background: #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
 }
 
+/* The wind catches the character's cape. A box with the artwork's aspect ratio
+   repeats the cover sizing and background-position above (left/top move it by p%
+   of the container, translate by -p% of itself), so a sprite placed in % of this
+   box sits exactly on the painted cape at every screen size and follows the scroll
+   zoom with it. hero-cape.webp holds two tiles: the cut-out cape on top, and below
+   it the backdrop that the cape covers, painted only in a band along its edges, so
+   the cape can move off its painted copy without showing it twice. */
+.pv-hero-art {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 1540 / 867;
+  translate: -50% -42%;
+}
+
+.pv-hero-art::before,
+.pv-hero-cape {
+  content: "";
+  position: absolute;
+  left: 12.3377%;
+  top: 52.7105%;
+  width: 10.1299%;
+  height: 17.3010%;
+}
+
+.pv-hero-art::before {
+  background: url("../../assets/hero-cape.webp") 0 100% / 100% 200% no-repeat;
+}
+
+/* Two slow loops of different lengths make the gusts irregular. Both pivot on the
+   shoulder where the cape meets the sword arm, so the collar stays put and the hem
+   travels furthest. Only transforms animate: the cape gets its own compositor layer
+   and the page never repaints for it. */
+.pv-hero-cape {
+  transform-origin: 96.8% 3%;
+  animation: pv-cape-gust 5.3s ease-in-out infinite;
+}
+
+.pv-hero-cape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/hero-cape.webp") 0 0 / 100% 200% no-repeat;
+  transform-origin: 96.8% 3%;
+  animation: pv-cape-flutter 3.1s ease-in-out infinite;
+}
+
+@keyframes pv-cape-gust {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  18% {
+    transform: skewX(-1.6deg) scale(1.016, .985);
+  }
+
+  31% {
+    transform: skewX(-.9deg) scale(1.008, .993);
+  }
+
+  52% {
+    transform: skewX(-2.4deg) scale(1.025, .975);
+  }
+
+  70% {
+    transform: skewX(-.6deg) scale(1.004, .996);
+  }
+
+  84% {
+    transform: skewX(.5deg) scale(1, 1.004);
+  }
+}
+
+@keyframes pv-cape-flutter {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: rotate(.8deg);
+  }
+
+  55% {
+    transform: rotate(.15deg);
+  }
+
+  78% {
+    transform: rotate(-.8deg);
+  }
+}
+
+/* The diamond sword's enchantment glow breathes, and every few seconds a glint runs
+   from the hilt to the tip. Both boxes are centred on the painted blade and turned
+   to its angle; soft edges come from the gradients, and only opacity and transforms
+   animate, so the compositor does all the work. */
+.pv-hero-glow,
+.pv-hero-glint {
+  position: absolute;
+  left: 27.3377%;
+  top: 66.0323%;
+  translate: -50% -50%;
+  rotate: 27deg;
+}
+
+.pv-hero-glow {
+  width: 7.1429%;
+  height: 5.3057%;
+  background: radial-gradient(closest-side, rgba(170, 253, 247, .7), rgba(80, 222, 226, .34) 42%, rgba(60, 210, 220, .1) 72%, transparent);
+  opacity: .55;
+  animation: pv-sword-glow 3.2s ease-in-out infinite alternate;
+}
+
+.pv-hero-glint {
+  width: 3.8961%;
+  height: 1.4994%;
+  overflow: hidden;
+}
+
+.pv-hero-glint::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  background: radial-gradient(closest-side, #fff, rgba(235, 255, 252, .85) 30%, rgba(180, 250, 245, .35) 65%, transparent);
+  opacity: 0;
+  animation: pv-sword-glint 5.6s ease-in-out infinite;
+}
+
+@keyframes pv-sword-glow {
+  from {
+    opacity: .4;
+    transform: scale(.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* The sweep takes the first fifth of the loop; the rest is the pause between glints. */
+@keyframes pv-sword-glint {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  5% {
+    opacity: 1;
+  }
+
+  16% {
+    opacity: 1;
+  }
+
+  21%,
+  100% {
+    opacity: 0;
+    transform: translateX(333%);
+  }
+}
+
+/* The dragon flaps its wings. hero-dragon.webp stacks four tiles of the same box:
+   a patch of sky that paints out the dragon in the artwork, the body, the near wing
+   and the far wing. The patch stays still; the cut-out dragon is drawn above it, so
+   a raised or lowered wing shows sky where the painted wing was, never the painted
+   wing itself. Each wing turns on its shoulder joint and folds a little on the way
+   up; the downstroke takes a quarter of the beat, the far wing trails slightly and
+   beats less, and the body lifts on each downstroke while drifting on a slow glide. */
+.pv-hero-art::after,
+.pv-hero-dragon {
+  content: "";
+  position: absolute;
+  left: 83.7662%;
+  top: 16.9550%;
+  width: 13.5714%;
+  height: 11.6494%;
+}
+
+.pv-hero-art::after {
+  background: url("../../assets/hero-dragon.webp") 0 0 / 100% 400% no-repeat;
+}
+
+.pv-hero-dragon {
+  z-index: 1;
+  animation: pv-dragon-bob 1.5s infinite, pv-dragon-glide 13s ease-in-out infinite alternate;
+}
+
+.pv-hero-dragon::after,
+.pv-hero-dragon i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/hero-dragon.webp") 0 33.333% / 100% 400% no-repeat;
+}
+
+.pv-hero-dragon i {
+  background-position: 0 66.667%;
+  transform-origin: 47.847% 50.495%;
+  animation: pv-dragon-near 1.5s infinite;
+}
+
+.pv-hero-dragon i:first-child {
+  background-position: 0 100%;
+  transform-origin: 32.536% 52.475%;
+  animation: pv-dragon-far 1.5s -1.42s infinite;
+}
+
+/* Rest is the painted pose; 40% is the top of the beat, 65% the bottom. */
+@keyframes pv-dragon-near {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: rotate(-14deg) scale(.9, .96);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: rotate(30deg) scale(1, .9);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-far {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: rotate(11deg) scale(.92, .97);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: rotate(-24deg) scale(1, .92);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-bob {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: translateY(1%);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: translateY(-3%);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-glide {
+  to {
+    translate: -2% 3%;
+  }
+}
+
+/* Slow devices and reduced motion keep the painted cape and dragon alone; the sword's
+   glow is compositor-only and stays, without moving when motion is reduced. */
+html.pv-lite .pv-hero-art::before,
+html.pv-lite .pv-hero-art::after,
+html.pv-lite .pv-hero-cape,
+html.pv-lite .pv-hero-dragon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-hero-art::before,
+  .pv-hero-art::after,
+  .pv-hero-cape,
+  .pv-hero-dragon,
+  .pv-hero-glint {
+    display: none;
+  }
+
+  .pv-hero-glow {
+    animation: none;
+  }
+}
+
 /* hero.js fades this in gently as the page scrolls away. */
 .pv-hero-dim {
   position: absolute;
@@ -1229,6 +1527,261 @@ body.pv-in-void .pv-progress i {
 
 .pv-hero-shade::after {
   content: none;
+}
+
+/* The artwork's own aurora moves. hero-aurora-sky.webp is the sky behind the
+   curtains with the aurora painted out (feathered, never over the castle, beam,
+   clouds or dragon) and hero-aurora.webp holds the curtains themselves, cut
+   into ten overlapping windows stacked in two sheets. .pv-sky-art repeats the
+   media's cover box, so at rest sky + windows reproduce the artwork and nothing
+   jumps when hero.js adds .pv-sky-aurora-on (page idle, both images decoded).
+   Each window then stretches, leans and dims a little after the one to its
+   left, so a wave runs along the curtains, and all of them drift sideways
+   together. Only transform, translate and opacity animate, and a moving curtain
+   only ever uncovers aurora-free sky. */
+.pv-sky-art {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  min-width: 100%;
+  min-height: 100%;
+  aspect-ratio: 1540 / 867;
+  translate: -50% -42%;
+  pointer-events: none;
+}
+
+.pv-sky-aurora,
+.pv-sky-aurora i,
+.pv-sky-aurora i::before,
+.pv-sky-aurora i::after {
+  position: absolute;
+}
+
+/* The sky sits on the five <i> as vertical slices. One element-sized sky
+   image would become a late Largest Contentful Paint candidate; slices are
+   smaller than the wordmark, so LCP stays on the artwork. */
+.pv-sky-aurora i {
+  top: 0;
+  width: 20.2%;
+  height: 100%;
+  background: no-repeat 0 0 / 495.05% 100%;
+}
+
+.pv-sky-aurora i:nth-child(1) {
+  left: -0.1%;
+  background-position: -0.125% 0;
+}
+
+.pv-sky-aurora i:nth-child(2) {
+  left: 19.9%;
+  background-position: 24.937% 0;
+}
+
+.pv-sky-aurora i:nth-child(3) {
+  left: 39.9%;
+  background-position: 50% 0;
+}
+
+.pv-sky-aurora i:nth-child(4) {
+  left: 59.9%;
+  background-position: 75.063% 0;
+}
+
+.pv-sky-aurora i:nth-child(5) {
+  left: 79.9%;
+  background-position: 100.125% 0;
+}
+
+/* z-index 1 paints every window above all five sky slices, in window order. */
+.pv-sky-aurora i::before,
+.pv-sky-aurora i::after {
+  content: "";
+  top: 0;
+  z-index: 1;
+  height: 100%;
+  background: no-repeat;
+}
+
+/* Only the current artwork's pair downloads: the portrait block swaps both. */
+.pv-sky-aurora-on .pv-sky-aurora i {
+  background-image: url("../../assets/hero-aurora-sky.webp");
+}
+
+.pv-sky-aurora-on .pv-sky-aurora i::before,
+.pv-sky-aurora-on .pv-sky-aurora i::after {
+  background-image: url("../../assets/hero-aurora.webp");
+}
+
+/* Where the aurora box and each window sit in the artwork, and which part of
+   the curtain sheet each window shows; measured when the images were cut. */
+.pv-sky-aurora {
+  left: 21.039%;
+  top: 0%;
+  width: 74.286%;
+  height: 39.677%;
+}
+
+.pv-sky-aurora i:nth-child(1)::before {
+  left: 0%;
+  width: 62.798%;
+  background-size: 796.203% 202.116%;
+  background-position: 0% 0;
+  transform-origin: 50% 30.688%;
+}
+
+.pv-sky-aurora i:nth-child(1)::after {
+  left: 33.386%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 7.91% 100%;
+  transform-origin: 50% 47.619%;
+}
+
+.pv-sky-aurora i:nth-child(2)::before {
+  left: -18.124%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 19.397% 0;
+  transform-origin: 50% 65.079%;
+}
+
+.pv-sky-aurora i:nth-child(2)::after {
+  left: 30.366%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 30.885% 100%;
+  transform-origin: 50% 73.016%;
+}
+
+.pv-sky-aurora i:nth-child(3)::before {
+  left: -21.94%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 42.185% 0;
+  transform-origin: 50% 74.074%;
+}
+
+.pv-sky-aurora i:nth-child(3)::after {
+  left: 26.55%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 53.672% 100%;
+  transform-origin: 50% 42.857%;
+}
+
+.pv-sky-aurora i:nth-child(4)::before {
+  left: -24.96%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 65.16% 0;
+  transform-origin: 50% 37.566%;
+}
+
+.pv-sky-aurora i:nth-child(4)::after {
+  left: 23.529%;
+  width: 77.901%;
+  background-size: 641.837% 202.116%;
+  background-position: 76.648% 100%;
+  transform-origin: 50% 58.73%;
+}
+
+.pv-sky-aurora i:nth-child(5)::before {
+  left: -27.981%;
+  width: 77.107%;
+  background-size: 648.454% 202.116%;
+  background-position: 87.97% 0;
+  transform-origin: 50% 51.323%;
+}
+
+.pv-sky-aurora i:nth-child(5)::after {
+  left: 20.509%;
+  width: 79.491%;
+  background-size: 629% 202.116%;
+  background-position: 100% 100%;
+  transform-origin: 50% 34.392%;
+}
+
+/* Positive delays: every window starts from rest, so the wave sets off from the
+   left without a jump. Lite mode keeps it; it costs the main thread nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .pv-sky-aurora-on .pv-sky-aurora i::before,
+  .pv-sky-aurora-on .pv-sky-aurora i::after {
+    animation: pv-sky-aurora-ripple 6.4s ease-in-out infinite, pv-sky-aurora-shimmer 3.8s ease-in-out infinite,
+      pv-sky-aurora-sway 17s ease-in-out infinite alternate;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::before {
+    animation-delay: 0s, .30s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(1)::after {
+    animation-delay: .32s, .51s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::before {
+    animation-delay: .64s, .72s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(2)::after {
+    animation-delay: .96s, .93s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::before {
+    animation-delay: 1.28s, 1.14s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(3)::after {
+    animation-delay: 1.60s, 1.35s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::before {
+    animation-delay: 1.92s, 1.56s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(4)::after {
+    animation-delay: 2.24s, 1.77s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::before {
+    animation-delay: 2.56s, 1.98s, 0s;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i:nth-child(5)::after {
+    animation-delay: 2.88s, 2.19s, 0s;
+  }
+}
+
+@keyframes pv-sky-aurora-ripple {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-.8%) scaleY(1.07) skewX(-1.5deg); }
+  60% { transform: translateY(.4%) scaleY(.96) skewX(1deg); }
+  80% { transform: translateY(-.2%) scaleY(1.03) skewX(.5deg); }
+}
+
+@keyframes pv-sky-aurora-shimmer {
+  0%, 100% { opacity: 1; }
+  40% { opacity: .74; }
+  70% { opacity: .92; }
+}
+
+/* translate, separate from the ripple's transform, so both apply at once. */
+@keyframes pv-sky-aurora-sway {
+  to { translate: -.6vw 0; }
+}
+
+/* hero.js: snow settled on the countdown and the buttons. Inside .pv-hero-inner,
+   so it moves and fades with them on the compositor; above them, so the caps sit on
+   top. Drawn at 1x in whole pixels and scaled up without smoothing, like blocks.
+   It fades in once the hero's entrance has played. */
+.pv-hero-pile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  will-change: transform;
+  animation: pv-fade .6s .9s both;
 }
 
 .pv-hero-inner {
@@ -1269,10 +1822,27 @@ body.pv-in-void .pv-progress i {
   width: min(740px, 82vw);
   aspect-ratio: 3;
   margin: clamp(10px, 2vh, 18px) auto clamp(14px, 2.6vh, 24px);
+  /* A long press on the letters must not select the title or open a callout. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The Living Mountain (logo.js): .pv-float levitates, .pv-tilt leans towards a
+   nearby pointer, .pv-island holds the artwork and .pv-front the nine letters. */
+.pv-float,
+.pv-tilt,
+.pv-island,
+.pv-front {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
 }
 
 .pv-wordmark-img,
-.pv-letters {
+.pv-letters,
+.pv-base {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1280,10 +1850,19 @@ body.pv-in-void .pv-progress i {
   pointer-events: none;
 }
 
+/* The shadow sits on a wrapper: a mask on the image itself would clip it at the box. */
+.pv-base {
+  display: block;
+  filter: drop-shadow(0 0 24px rgba(57, 159, 160, .28)) drop-shadow(0 14px 24px rgba(4, 9, 18, .88));
+}
+
 .pv-wordmark-img {
   opacity: 0;
-  transform: translate3d(0, 0, 0);
-  filter: drop-shadow(0 12px 22px rgba(4, 9, 18, .86));
+  /* logo.js masks the letter faces out once they are cut into .pv-glyph elements. */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .has-art .pv-wordmark-img {
@@ -1302,67 +1881,622 @@ body.pv-in-void .pv-progress i {
   opacity: 1;
 }
 
+/* Under the artwork the faces become dark sockets that glow at the bottom,
+   seen only where a letter lifts or breaks away. */
 .pv-letters path {
-  fill: #d8fcff;
+  fill: url(#pvSocket);
   opacity: 0;
 }
 
-/* Compositor-only glint sheen masked once by the wordmark artwork; avoids per-path SVG repaints. */
-.pv-wordmark-glint {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: 0;
-  -webkit-mask: url("../../assets/hero-title.webp") center / contain no-repeat;
-  mask: url("../../assets/hero-title.webp") center / contain no-repeat;
-}
-
-.has-art .pv-wordmark-glint {
+.pv-cut .pv-letters path {
   opacity: 1;
 }
 
-.pv-wordmark-glint i {
-  display: block;
+/* ---------- Letters ---------- */
+.pv-glyph {
   position: absolute;
-  inset: -12% auto -12% -34%;
-  width: 26%;
-  background: linear-gradient(90deg, transparent, rgba(216, 252, 255, .42) 50%, transparent);
-  will-change: transform, opacity;
-  opacity: 0;
-  animation: pv-wm-glint 6.8s var(--ease) infinite;
+  display: block;
 }
 
-@keyframes pv-wm-glint {
+.pv-glyph-face {
+  position: absolute;
+  inset: 0;
+}
 
-  0%,
-  72% {
-    transform: translate3d(0, 0, 0) skewX(-20deg);
+#pv .pv-glyph-face img {
+  position: absolute;
+  max-width: none;
+  -webkit-user-drag: none;
+}
+
+/* Diamond light leaking through deep cracks. */
+.pv-glyph-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(165, 243, 252, .62), rgba(34, 211, 238, .2) 62%, transparent);
+  opacity: 0;
+  transition: opacity .25s;
+}
+
+.pv-glyph-edge,
+.pv-crack {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.pv-glyph-edge svg,
+.pv-crack svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pv-glyph-edge path,
+.pv-crack path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.pv-glyph-edge path {
+  stroke: #a5f3fc;
+  stroke-width: 1.4px;
+}
+
+.pv-glyph-edge path.g {
+  stroke: rgba(34, 211, 238, .3);
+  stroke-width: 6px;
+}
+
+.pv-crack path {
+  stroke: #b5f8ff;
+  stroke-width: 1.2px;
+  stroke-linecap: square;
+}
+
+.pv-crack path.k {
+  stroke: rgba(5, 14, 22, .85);
+  stroke-width: 2.8px;
+}
+
+.pv-crack path.g {
+  stroke: rgba(103, 232, 249, .3);
+  stroke-width: 5px;
+}
+
+.pv-glyph.is-hot .pv-glyph-edge {
+  opacity: .8;
+}
+
+.pv-glyph.is-hot .pv-crack.t1 {
+  opacity: .9;
+}
+
+.pv-glyph[data-crack] .pv-glyph-edge,
+.pv-glyph[data-crack] .pv-crack.t1,
+.pv-glyph[data-crack="2"] .pv-crack.t2,
+.pv-glyph[data-crack="3"] .pv-crack.t2,
+.pv-glyph[data-crack="3"] .pv-crack.t3,
+.pv-glyph[data-crack="3"] .pv-glyph-face::after {
+  opacity: 1;
+}
+
+/* The hidden clue: a diamond glint inside one letter now and then (logo.js). */
+.pv-sparkle {
+  position: absolute;
+  width: clamp(16px, 2.6vw, 24px);
+  aspect-ratio: 1;
+  background-position: center;
+  background-size: 60% 60%, 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ---------- Idle decorations ---------- */
+/* An aurora behind the peak. It shows only where the artwork is sky, and stays
+   below the eyebrow above the title (the title paints over it). */
+.pv-aurora {
+  position: absolute;
+  left: 18%;
+  width: 64%;
+  top: -5%;
+  height: 42%;
+  pointer-events: none;
+}
+
+/* Three tall curtains of light, swaying behind the peak. */
+.pv-aurora i {
+  position: absolute;
+  bottom: 0;
+  width: 26%;
+  height: 100%;
+  border-radius: 50%;
+  opacity: .6;
+  transform-origin: 50% 100%;
+  background: radial-gradient(closest-side, rgba(110, 255, 214, .55), rgba(56, 189, 248, .2) 58%, transparent);
+}
+
+.pv-aurora i:nth-child(1) {
+  left: 6%;
+  height: 88%;
+}
+
+.pv-aurora i:nth-child(2) {
+  left: 37%;
+  background: radial-gradient(closest-side, rgba(103, 232, 249, .55), rgba(129, 140, 248, .2) 60%, transparent);
+}
+
+.pv-aurora i:nth-child(3) {
+  left: 66%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgba(167, 139, 250, .5), rgba(56, 189, 248, .18) 60%, transparent);
+}
+
+/* The cyan light under the letters, in front of the rock. */
+.pv-underglow,
+.pv-glowboost {
+  position: absolute;
+  left: 25%;
+  width: 52%;
+  top: 66%;
+  height: 24%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(125, 249, 255, .46), rgba(34, 211, 238, .16) 55%, transparent);
+  opacity: .45;
+}
+
+/* logo.js raises it with the pointer's distance while the island leans. */
+.pv-glowboost {
+  left: 14%;
+  width: 72%;
+  top: 60%;
+  height: 34%;
+  background: radial-gradient(closest-side, rgba(165, 250, 255, .5), rgba(34, 211, 238, .2) 55%, transparent);
+  opacity: 0;
+}
+
+.pv-awake .pv-glowboost {
+  will-change: opacity;
+}
+
+.pv-flake {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #f2fbff;
+  opacity: 0;
+}
+
+.pv-vine {
+  position: absolute;
+  width: 1.8%;
+  margin-left: -.9%;
+  background: center top / 100% auto no-repeat;
+  transform-origin: 50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-alive .pv-float {
+    animation: pv-levitate 3.4s ease-in-out infinite alternate;
+  }
+
+  .pv-alive .pv-aurora i {
+    animation: pv-aurora 12s ease-in-out infinite alternate;
+  }
+
+  .pv-alive .pv-aurora i:nth-child(2) {
+    animation-duration: 15s;
+    animation-delay: -6s;
+  }
+
+  .pv-alive .pv-aurora i:nth-child(3) {
+    animation-duration: 10s;
+    animation-delay: -3s;
+    animation-direction: alternate-reverse;
+  }
+
+  .pv-alive .pv-underglow {
+    animation: pv-glow 4.6s ease-in-out infinite alternate;
+  }
+
+  .pv-alive .pv-flake {
+    animation: pv-flake 6s linear infinite;
+  }
+
+  .pv-alive .pv-flake.b {
+    animation-name: pv-flake-b;
+  }
+
+  .pv-alive .pv-vine {
+    animation: pv-sway 4.4s ease-in-out infinite alternate;
+  }
+
+  /* Hover: the letter rises, its neighbours follow a little. */
+  .pv-glyph {
+    transition: transform .34s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  .pv-glyph.is-near {
+    transform: translateY(-3px);
+  }
+
+  .pv-glyph.is-hot {
+    transform: translateY(-8px);
+    transition-duration: .24s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-flake {
+    display: none;
+  }
+}
+
+/* Fine pointers: the island leans in 3D and the letters stand in front of the mountain. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pv-float {
+    perspective: 1100px;
+  }
+
+  .pv-awake .pv-tilt {
+    transform-style: preserve-3d;
+  }
+
+  /* 22px nearer, scaled back to its own size: 1078 / 1100. */
+  .pv-awake .pv-front {
+    transform: translateZ(22px) scale(.98);
+  }
+
+  .pv-awake .pv-glyph {
+    will-change: transform;
+  }
+}
+
+@keyframes pv-levitate {
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pv-aurora {
+  from {
+    transform: translateX(-18%) skewX(-12deg) scaleY(.8);
+    opacity: .4;
+  }
+
+  to {
+    transform: translateX(18%) skewX(10deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pv-glow {
+  from {
+    opacity: .28;
+  }
+
+  to {
+    opacity: .9;
+  }
+}
+
+@keyframes pv-flake {
+  0% {
+    transform: translate(0, 0);
     opacity: 0;
   }
 
-  78% {
-    opacity: 1;
+  15% {
+    opacity: .95;
+  }
+
+  80% {
+    opacity: .7;
   }
 
   100% {
-    transform: translate3d(520%, 0, 0) skewX(-20deg);
+    transform: translate(9px, 46px);
     opacity: 0;
   }
 }
 
+@keyframes pv-flake-b {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: .85;
+  }
+
+  85% {
+    opacity: .6;
+  }
+
+  100% {
+    transform: translate(-7px, 38px);
+    opacity: 0;
+  }
+}
+
+@keyframes pv-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* Particles from logo.js: snow, debris and stone chips. Lazily created. */
+#pv .pv-logo-fx {
+  position: absolute;
+  max-width: none;
+  left: -10%;
+  top: -30%;
+  width: 120%;
+  height: 170%;
+  pointer-events: none;
+}
+
+/* ---------- Hold to mine (mine.js) ---------- */
+.pv-wordmark.pv-mining {
+  cursor: none !important;
+}
+
+/* Diamond light leaking out around a deeply cracked letter. */
+.pv-glyph::before {
+  content: "";
+  position: absolute;
+  inset: -22% -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(125, 249, 255, .7), rgba(34, 211, 238, .24) 58%, transparent);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+
+/* Pixel cracks over a face being mined (a tile repeated, one image per stage). */
+.pv-break {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
+/* Light leaking through: brighter than the hover's crack glow. */
+.pv-glyph.is-leak .pv-glyph-face::after {
+  background: radial-gradient(closest-side, rgba(224, 253, 255, .8), rgba(34, 211, 238, .38) 60%, transparent);
+}
+
+.pv-glyph.is-leak::before,
+.pv-glyph.is-mining .pv-glyph-edge {
+  opacity: 1;
+}
+
+.pv-glyph.is-broken {
+  opacity: 0;
+}
+
+/* The swinging pickaxe at the pointer: its head strikes the point, it turns on its handle end. */
+.pv-pick {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 51;
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin: -18px 0 0 -5px;
+  background: center / 100% 100% no-repeat;
+  transform-origin: 94% 94%;
+  pointer-events: none;
+}
+
+.pv-pick.is-on {
+  display: block;
+  animation: pv-swing .25s linear infinite;
+}
+
+/* A relic rising from its broken letter. */
+.pv-relic {
+  position: fixed;
+  z-index: 51;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.pv-relic::before {
+  content: "";
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(207, 250, 254, .6), rgba(34, 211, 238, .2) 55%, transparent);
+}
+
+.pv-relic i,
+.pv-inv-slot i {
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat;
+}
+
+.pv-relic i {
+  animation: pv-bob .45s ease-in-out infinite alternate;
+}
+
+/* The relic hotbar: bottom centre while the hero is on screen. */
+.pv-inv {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 10px);
+  transition: opacity .35s, transform .35s, visibility 0s .35s;
+  pointer-events: none;
+}
+
+.pv-inv.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+.pv-inv-name {
+  font: 700 11px/1 'Silkscreen', 'Press Start 2P', monospace;
+  letter-spacing: .04em;
+  color: #f8fafc;
+  text-shadow: 1px 1px 0 #0b0b0b;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.pv-inv-name.is-on {
+  opacity: 1;
+}
+
+.pv-inv-bar {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  background: rgba(10, 12, 16, .8);
+  border: 2px solid #050608;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 18px rgba(0, 0, 0, .45);
+}
+
+.pv-inv-slot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  background: #1d2128;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .55), inset -2px -2px 0 rgba(255, 255, 255, .07);
+}
+
+.pv-inv-slot i {
+  inset: 5px;
+}
+
+.pv-inv-slot.is-new {
+  box-shadow: inset 0 0 0 2px #67e8f9, inset 0 0 10px rgba(103, 232, 249, .45);
+}
+
+/* The hotbar takes the place of the scroll cue on wide screens. The cue stays in the tab
+   order and shows on keyboard focus; !important beats the parallax's inline opacity. */
+@media (min-width: 761px) {
+  .pv-hero.pv-inv-on .pv-cue:not(:focus-visible) {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pv-inv-slot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .pv-inv-slot i {
+    inset: 4px;
+  }
+
+  .pv-pick,
+  .pv-relic {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-glyph.is-leak .pv-glyph-face::after {
+    animation: pv-leak .3s ease-in-out infinite alternate;
+  }
+}
+
+/* Reduced motion: every stage changes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .pv-glyph::before,
+  .pv-glyph-edge,
+  .pv-crack,
+  .pv-glyph-face::after,
+  .pv-inv,
+  .pv-inv-name {
+    transition: none;
+  }
+}
+
+/* The advancement toast shows the relic found. */
+.achievement-toast--relic .achievement-toast-badge {
+  background-position: center;
+  background-size: 26px 26px;
+  background-repeat: no-repeat;
+}
+
+.achievement-toast--relic .achievement-toast-badge::before {
+  content: none;
+}
+
+@keyframes pv-swing {
+  0%, 100% {
+    transform: rotate(36deg);
+  }
+
+  56% {
+    transform: rotate(-6deg);
+  }
+
+  68% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pv-bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pv-leak {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The glow under the island breathes. */
 .pv-wordmark::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 62%;
   width: min(760px, 90vw);
-  height: 74%;
+  height: 62%;
   translate: -50% -50%;
   z-index: -1;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(16, 185, 129, .18), transparent 72%);
+  background: radial-gradient(closest-side, rgba(34, 211, 238, .16), rgba(16, 185, 129, .08) 55%, transparent 74%);
   opacity: 0;
   animation: pv-breathe 5s ease-in-out 2s infinite;
 }
@@ -1600,6 +2734,161 @@ body.pv-in-void .pv-progress i {
     background-image: url("../../assets/hero-mobile.webp");
     background-position: center 40%;
     transform-origin: 50% 40%;
+  }
+
+  .pv-hero-art,
+  .pv-sky-art {
+    top: 40%;
+    aspect-ratio: 810 / 1439;
+    translate: -50% -40%;
+  }
+
+  .pv-hero-art::before,
+  .pv-hero-cape {
+    left: 7.2840%;
+    top: 57.4010%;
+    width: 22.5926%;
+    height: 11.7443%;
+  }
+
+  .pv-hero-art::before,
+  .pv-hero-cape::before {
+    background-image: url("../../assets/hero-cape-mobile.webp");
+  }
+
+  .pv-hero-glow,
+  .pv-hero-glint {
+    left: 38.8272%;
+    top: 66.1779%;
+    rotate: 30deg;
+  }
+
+  .pv-hero-glow {
+    width: 14.8148%;
+    height: 3.6136%;
+  }
+
+  .pv-hero-glint {
+    width: 7.4074%;
+    height: .7644%;
+  }
+
+  .pv-hero-art::after,
+  .pv-hero-dragon {
+    left: 74.9383%;
+    top: 22.4461%;
+    width: 24.9383%;
+    height: 8.6171%;
+  }
+
+  .pv-hero-art::after,
+  .pv-hero-dragon::after,
+  .pv-hero-dragon i {
+    background-image: url("../../assets/hero-dragon-mobile.webp");
+  }
+
+  .pv-hero-dragon i {
+    transform-origin: 48.020% 52.419%;
+  }
+
+  .pv-hero-dragon i:first-child {
+    transform-origin: 34.653% 55.645%;
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i {
+    background-image: url("../../assets/hero-aurora-mobile-sky.webp");
+  }
+
+  .pv-sky-aurora-on .pv-sky-aurora i::before,
+  .pv-sky-aurora-on .pv-sky-aurora i::after {
+    background-image: url("../../assets/hero-aurora-mobile.webp");
+  }
+
+  .pv-sky-aurora {
+    left: 4.444%;
+    top: 0%;
+    width: 89.877%;
+    height: 41.696%;
+  }
+
+  .pv-sky-aurora i:nth-child(1)::before {
+    left: 0%;
+    width: 82.418%;
+    background-size: 606.667% 201.333%;
+    background-position: 0% 0;
+    transform-origin: 50% 83%;
+  }
+
+  .pv-sky-aurora i:nth-child(1)::after {
+    left: 54.945%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 12.862% 100%;
+    transform-origin: 50% 81.667%;
+  }
+
+  .pv-sky-aurora i:nth-child(2)::before {
+    left: -1.099%;
+    width: 74.176%;
+    background-size: 674.074% 201.333%;
+    background-position: 23.226% 0;
+    transform-origin: 50% 66.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(2)::after {
+    left: 45.604%;
+    width: 71.429%;
+    background-size: 700% 201.333%;
+    background-position: 33.974% 100%;
+    transform-origin: 50% 72%;
+  }
+
+  .pv-sky-aurora i:nth-child(3)::before {
+    left: -10.44%;
+    width: 74.176%;
+    background-size: 674.074% 201.333%;
+    background-position: 44.516% 0;
+    transform-origin: 50% 72%;
+  }
+
+  .pv-sky-aurora i:nth-child(3)::after {
+    left: 34.89%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 54.984% 100%;
+    transform-origin: 50% 69.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(4)::before {
+    left: -19.78%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 65.595% 0;
+    transform-origin: 50% 62.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(4)::after {
+    left: 25.549%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 76.206% 100%;
+    transform-origin: 50% 62.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(5)::before {
+    left: -29.121%;
+    width: 72.802%;
+    background-size: 686.792% 201.333%;
+    background-position: 86.817% 0;
+    transform-origin: 50% 74.333%;
+  }
+
+  .pv-sky-aurora i:nth-child(5)::after {
+    left: 14.835%;
+    width: 85.165%;
+    background-size: 587.097% 201.333%;
+    background-position: 100% 100%;
+    transform-origin: 50% 80%;
   }
 }
 
@@ -6291,7 +7580,16 @@ body.pv-in-void .pv-progress i {
 
 /* Off-screen sections pause their looping decorations cleanly without broad descendant layout/layer churn. */
 .pv-off .pv-wordmark::before,
-.pv-off .pv-wordmark-glint i,
+.pv-off .pv-float,
+.pv-off .pv-aurora i,
+.pv-off .pv-underglow,
+.pv-off .pv-flake,
+.pv-off .pv-vine,
+.pv-off .pv-glyph-face::after,
+.pv-off .pv-fin-aurora > span,
+.pv-off .pv-fin-portal > span,
+.pv-off .pv-sky-aurora i::before,
+.pv-off .pv-sky-aurora i::after,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
 .pv-off .pv-streak,
@@ -6311,7 +7609,13 @@ body.pv-in-void .pv-progress i {
 .pv-off .pv-bldg-smoke,
 .pv-off .pv-bldg-forge,
 .pv-off .pv-bldg-torch,
-.pv-off .pv-bldg-lantern {
+.pv-off .pv-bldg-lantern,
+.pv-off .pv-hero-cape,
+.pv-off .pv-hero-cape::before,
+.pv-off .pv-hero-glow,
+.pv-off .pv-hero-glint::before,
+.pv-off .pv-hero-dragon,
+.pv-off .pv-hero-dragon i {
   animation-play-state: paused !important;
 }
 
@@ -8836,6 +10140,15 @@ html.pv-lite .pv-faq details {
 }
 
 html.pv-lite .pv-cursor {
+  display: none;
+}
+
+/* The logo keeps its levitation and glow but holds the aurora still and drops most snow. */
+html.pv-lite .pv-aurora i {
+  animation: none;
+}
+
+html.pv-lite .pv-flake:nth-child(n+4) {
   display: none;
 }
 

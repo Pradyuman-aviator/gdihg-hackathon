@@ -1,0 +1,373 @@
+/* The secret ending (ending.js). Loaded with the module, only after all nine
+   relics are found. ending.js animates transform and opacity with WAAPI; the
+   rules here set the pieces up and hold the scene while it plays. */
+
+/* The logo rises above the rest of the hero, and its overlay darkens the rest. */
+.pv-wordmark.pv-ending {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pv-hero.pv-ending .pv-cue {
+  visibility: hidden;
+}
+
+/* The snow stops: the backdrop's canvas fades (hero.js stops drawing it) and the
+   flakes on the mountain hold still as they fade. */
+.pv-hero-snow,
+.pv-snowfall {
+  transition: opacity .9s;
+}
+
+.pv-hero.pv-ending .pv-hero-snow,
+.pv-ending .pv-snowfall {
+  opacity: 0;
+}
+
+.pv-ending .pv-flake {
+  animation-play-state: paused;
+}
+
+/* The glows, bands and the swirl are bitmaps that ending.js draws once and sets
+   as background images, stretched over each piece. */
+.pv-fin-dark,
+.pv-fin-aurora,
+.pv-fin-aurora > span,
+.pv-fin-beam,
+.pv-fin-beam > span,
+.pv-fin-flash,
+.pv-fin-lift,
+.pv-fin-portal,
+.pv-fin-portal > span,
+.pv-fin-halo,
+.pv-fin-relic,
+.pv-fin-relic > span,
+.pv-fin-energy,
+.pv-fin-gem,
+.pv-fin-glint {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.pv-fin-dark,
+.pv-fin-aurora,
+.pv-fin-beam,
+.pv-fin-flash,
+.pv-fin-lift,
+.pv-fin-portal,
+.pv-fin-halo,
+.pv-fin-relic,
+.pv-fin-energy,
+.pv-fin-gem {
+  opacity: 0;
+}
+
+.pv-fin-dark {
+  z-index: -2;
+  background: #02040b;
+}
+
+/* The aurora turns purple and cyan, wider and taller than the idle one. */
+.pv-fin-aurora {
+  left: -4%;
+  width: 108%;
+  top: -66%;
+  height: 102%;
+}
+
+.pv-fin-aurora > span {
+  bottom: 0;
+  width: 19%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+
+.pv-fin-aurora > span:nth-child(1) {
+  left: 9%;
+  height: 78%;
+}
+
+.pv-fin-aurora > span:nth-child(2) {
+  left: 29%;
+}
+
+.pv-fin-aurora > span:nth-child(3) {
+  left: 52%;
+  height: 92%;
+}
+
+.pv-fin-aurora > span:nth-child(4) {
+  left: 72%;
+  height: 82%;
+}
+
+/* The beam: from behind the peak (49.7% across, 11% down) up past the top of the screen. */
+.pv-fin-beam {
+  left: 49.7%;
+  bottom: 89%;
+  width: 9%;
+  height: 160vh;
+  margin-left: -4.5%;
+  transform-origin: 50% 100%;
+}
+
+.pv-fin-beam > span {
+  inset: 0 30%;
+}
+
+.pv-fin-flash {
+  left: 49.7%;
+  top: 9%;
+  width: 34%;
+  aspect-ratio: 1;
+  margin: -17% 0 0 -17%;
+}
+
+/* The portal beneath the island: a disc seen at an angle (ending.js squashes
+   it to 30%), its pixel swirl turning inside. */
+.pv-fin-portal {
+  left: 27%;
+  width: 46%;
+  top: 108%;
+  aspect-ratio: 1;
+  margin-top: -23%;
+}
+
+.pv-fin-portal > span {
+  inset: 9%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #1a0b33;
+  image-rendering: pixelated;
+}
+
+.pv-fin-lift {
+  left: 14%;
+  width: 72%;
+  top: 72%;
+  height: 60%;
+}
+
+/* The letters glow while they are diamond blocks: one light behind the row. */
+.pv-fin-halo {
+  left: 2%;
+  width: 96%;
+  top: 28%;
+  height: 62%;
+}
+
+/* A relic in flight (ending.js moves it with transform). */
+.pv-fin-relic {
+  left: 0;
+  top: 0;
+}
+
+.pv-fin-relic-glow {
+  inset: -60%;
+}
+
+.pv-fin-relic-icon {
+  inset: 0;
+  background-position: center;
+  background-size: contain;
+}
+
+/* Inside each letter face, so the face's clip-path shapes them. */
+.pv-fin-energy {
+  top: -10%;
+  bottom: -10%;
+  left: -60%;
+  width: 60%;
+}
+
+.pv-fin-gem {
+  inset: 0;
+  overflow: hidden;
+  background-repeat: no-repeat, repeat;
+  image-rendering: pixelated;
+}
+
+.pv-fin-glint {
+  top: -20%;
+  bottom: -20%;
+  left: -100%;
+  width: 100%;
+  image-rendering: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-fin-aurora > span {
+    animation: pv-fin-aurora 3.4s ease-in-out infinite alternate;
+  }
+
+  .pv-fin-aurora > span:nth-child(2n) {
+    animation-duration: 2.7s;
+    animation-direction: alternate-reverse;
+  }
+
+  .pv-fin-portal > span {
+    animation: pv-fin-spin 2.6s linear infinite;
+  }
+}
+
+html.pv-lite .pv-fin-aurora > span {
+  animation: none;
+}
+
+@keyframes pv-fin-aurora {
+  from {
+    transform: translateX(-12%) skewX(-10deg) scaleY(.82);
+  }
+
+  to {
+    transform: translateX(12%) skewX(9deg) scaleY(1);
+  }
+}
+
+@keyframes pv-fin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- The challenge card ---------- */
+/* A non-modal dialog, above the hotbar and the top bar. */
+.pv-fin-card {
+  position: fixed;
+  z-index: 70;
+  inset: auto 0 max(16px, 5vh);
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-width: none;
+  margin: 0 auto;
+  padding: 30px 22px 22px;
+  overflow: visible;
+  border: 0;
+  color: #e2e8f0;
+  text-align: center;
+  background: linear-gradient(180deg, #1a1030, #0d0a18);
+  box-shadow:
+    0 0 0 3px #05030a,
+    inset 0 0 0 2px #7c3aed,
+    inset 0 0 0 4px #1b0f33,
+    inset 0 3px 0 4px rgba(216, 180, 254, .16),
+    0 0 40px rgba(139, 92, 246, .35),
+    0 18px 40px rgba(0, 0, 0, .6);
+}
+
+.pv-fin-badge {
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  background: #1d1236;
+  box-shadow: 0 0 0 3px #05030a, inset 0 0 0 2px #a855f7, 0 0 18px rgba(103, 232, 249, .45);
+}
+
+.pv-fin-badge i,
+.pv-fin-row i {
+  display: block;
+  background: center / contain no-repeat;
+}
+
+.pv-fin-badge i {
+  position: absolute;
+  inset: 8px;
+}
+
+.pv-fin-kick {
+  margin: 0 0 10px;
+  font: 700 12px/1 'Silkscreen', 'Press Start 2P', monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #d8b4fe;
+}
+
+.pv-fin-title {
+  margin: 0 0 12px;
+  font: 400 clamp(10px, 2.9vw, 15px)/1.6 'Press Start 2P', 'Silkscreen', monospace;
+  text-transform: uppercase;
+  color: #a5f3fc;
+  text-shadow: 2px 2px 0 #0b0618;
+}
+
+.pv-fin-text {
+  margin: 0 0 14px;
+  font: 400 14px/1.6 var(--f-body, system-ui, sans-serif);
+  color: #cbd5e1;
+}
+
+.pv-fin-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.pv-fin-row i {
+  width: 22px;
+  height: 22px;
+}
+
+.pv-fin-go {
+  display: inline-block;
+  padding: 13px 16px 12px;
+  font: 700 13px/1 'Silkscreen', 'Press Start 2P', monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #ecfeff;
+  background: #0e3a44;
+  box-shadow: inset 0 0 0 2px #22d3ee, inset 0 -4px 0 rgba(0, 0, 0, .35), 0 0 18px rgba(34, 211, 238, .3);
+}
+
+.pv-fin-go:hover {
+  background: #145563;
+}
+
+.pv-fin-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 700 15px/1 'Silkscreen', 'Press Start 2P', monospace;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.pv-fin-x:hover {
+  color: #fff;
+}
+
+.pv-fin-go:focus-visible,
+.pv-fin-x:focus-visible {
+  outline: 3px solid #f0abfc;
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .pv-fin-card {
+    padding: 28px 16px 18px;
+  }
+
+  .pv-fin-text {
+    font-size: 13px;
+  }
+
+  .pv-fin-row i {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pv-fin-go {
+    font-size: 12px;
+  }
+}
