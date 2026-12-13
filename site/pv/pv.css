@@ -1365,16 +1365,127 @@ body.pv-in-void .pv-progress i {
   }
 }
 
-/* Slow devices and reduced motion keep the painted cape alone; the sword's glow is
-   compositor-only and stays, without moving when motion is reduced. */
+/* The dragon flaps its wings. hero-dragon.webp stacks four tiles of the same box:
+   a patch of sky that paints out the dragon in the artwork, the body, the near wing
+   and the far wing. The patch stays still; the cut-out dragon is drawn above it, so
+   a raised or lowered wing shows sky where the painted wing was, never the painted
+   wing itself. Each wing turns on its shoulder joint and folds a little on the way
+   up; the downstroke takes a quarter of the beat, the far wing trails slightly and
+   beats less, and the body lifts on each downstroke while drifting on a slow glide. */
+.pv-hero-art::after,
+.pv-hero-dragon {
+  content: "";
+  position: absolute;
+  left: 83.7662%;
+  top: 16.9550%;
+  width: 13.5714%;
+  height: 11.6494%;
+}
+
+.pv-hero-art::after {
+  background: url("../../assets/hero-dragon.webp") 0 0 / 100% 400% no-repeat;
+}
+
+.pv-hero-dragon {
+  z-index: 1;
+  animation: pv-dragon-bob 1.5s infinite, pv-dragon-glide 13s ease-in-out infinite alternate;
+}
+
+.pv-hero-dragon::after,
+.pv-hero-dragon i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../assets/hero-dragon.webp") 0 33.333% / 100% 400% no-repeat;
+}
+
+.pv-hero-dragon i {
+  background-position: 0 66.667%;
+  transform-origin: 47.847% 50.495%;
+  animation: pv-dragon-near 1.5s infinite;
+}
+
+.pv-hero-dragon i:first-child {
+  background-position: 0 100%;
+  transform-origin: 32.536% 52.475%;
+  animation: pv-dragon-far 1.5s -1.42s infinite;
+}
+
+/* Rest is the painted pose; 40% is the top of the beat, 65% the bottom. */
+@keyframes pv-dragon-near {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: rotate(-14deg) scale(.9, .96);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: rotate(30deg) scale(1, .9);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-far {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: rotate(11deg) scale(.92, .97);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: rotate(-24deg) scale(1, .92);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-bob {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+
+  40% {
+    transform: translateY(1%);
+    animation-timing-function: cubic-bezier(.45, 0, .7, 1);
+  }
+
+  65% {
+    transform: translateY(-3%);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes pv-dragon-glide {
+  to {
+    translate: -2% 3%;
+  }
+}
+
+/* Slow devices and reduced motion keep the painted cape and dragon alone; the sword's
+   glow is compositor-only and stays, without moving when motion is reduced. */
 html.pv-lite .pv-hero-art::before,
-html.pv-lite .pv-hero-cape {
+html.pv-lite .pv-hero-art::after,
+html.pv-lite .pv-hero-cape,
+html.pv-lite .pv-hero-dragon {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pv-hero-art::before,
+  .pv-hero-art::after,
   .pv-hero-cape,
+  .pv-hero-dragon,
   .pv-hero-glint {
     display: none;
   }
@@ -2399,6 +2510,28 @@ html.pv-lite .pv-hero-cape {
   .pv-hero-glint {
     width: 7.4074%;
     height: .7644%;
+  }
+
+  .pv-hero-art::after,
+  .pv-hero-dragon {
+    left: 74.9383%;
+    top: 22.4461%;
+    width: 24.9383%;
+    height: 8.6171%;
+  }
+
+  .pv-hero-art::after,
+  .pv-hero-dragon::after,
+  .pv-hero-dragon i {
+    background-image: url("../../assets/hero-dragon-mobile.webp");
+  }
+
+  .pv-hero-dragon i {
+    transform-origin: 48.020% 52.419%;
+  }
+
+  .pv-hero-dragon i:first-child {
+    transform-origin: 34.653% 55.645%;
   }
 }
 
@@ -6738,7 +6871,9 @@ html.pv-lite .pv-hero-cape {
 .pv-off .pv-hero-cape,
 .pv-off .pv-hero-cape::before,
 .pv-off .pv-hero-glow,
-.pv-off .pv-hero-glint::before {
+.pv-off .pv-hero-glint::before,
+.pv-off .pv-hero-dragon,
+.pv-off .pv-hero-dragon i {
   animation-play-state: paused !important;
 }
 
