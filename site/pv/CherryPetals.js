@@ -1,4 +1,4 @@
-// Animated falling Minecraft-style cherry blossom petals for the Contact section.
+// Animated falling Minecraft-style cherry blossom petals for the Sponsors section.
 // Renders pixel-art square/rectangular petals onto a dedicated <canvas> layer,
 // scales count with section width, caps DPR at 2, pauses off-screen via
 // IntersectionObserver, respects prefers-reduced-motion, and exposes cleanup.
