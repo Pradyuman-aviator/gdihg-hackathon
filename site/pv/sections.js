@@ -52,12 +52,21 @@ function bar(root) {
     if (Math.abs(p - shownP) > 0.0005) { shownP = p; progress.style.transform = `scaleX(${p.toFixed(4)})`; }
   });
 
-  // Active section: the one that holds the middle of the screen.
+  // Active section: the one that holds the middle of the screen (cached link metrics prevent IO reflow).
   const links = new Map($$('a[data-to]', nav).map(a => [a.dataset.to, a]));
+  const linkBoxes = new Map();
+  const measureLinks = () => {
+    for (const a of links.values()) linkBoxes.set(a, { left: a.offsetLeft, width: a.offsetWidth });
+  };
+  measureLinks();
+  addEventListener('resize', measureLinks);
+  document.fonts?.ready.then(measureLinks);
+
   const moveInk = a => {
     if (!a) { ink.style.opacity = '0'; return; }
+    const box = linkBoxes.get(a) || { left: a.offsetLeft, width: a.offsetWidth };
     ink.style.opacity = '1';
-    ink.style.transform = `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth / 100})`;
+    ink.style.transform = `translateX(${box.left}px) scaleX(${box.width / 100})`;
   };
   let current = null;
   const io = new IntersectionObserver(entries => {
@@ -168,17 +177,35 @@ function timeline(root) {
     // moves it like scrolling its background, without repainting the floor.
     floor.style.transform = `rotateX(74deg) translate3d(0, ${((p * 2400) % 90).toFixed(1)}px, 0)`;
   });
-  // Rects are read at the start of the frame (onRead), before anything writes styles.
+  // Rects are computed from cached document offsets (refreshed on resize/load),
+  // avoiding 10+ getBoundingClientRect() DOM queries per scroll frame.
   const boxes = [];
-  let onScreen = false;
-  onRead(() => {
-    const r = sec.getBoundingClientRect();
-    rTop = r.top;
-    if (r.height > 0) secH = r.height;
-    onScreen = r.bottom > 0 && r.top < state.vh;
-    if (!onScreen) return;
-    for (let i = 0; i < items.length; i++) boxes[i] = items[i].getBoundingClientRect();
+  let itemOffsets = [];
+  const cacheItems = () => {
+    const sr = sec.getBoundingClientRect();
+    secTopPage = sr.top + state.y;
+    if (sr.height > 0) secH = sr.height;
+    itemOffsets = items.map(it => {
+      const r = it.getBoundingClientRect();
+      return { topPage: r.top + state.y, height: r.height };
+    });
     if (tlStage && !isWide) stageH = tlStage.offsetHeight || 120;
+  };
+  let secTopPage = 0, onScreen = false;
+  cacheItems();
+  addEventListener('resize', cacheItems);
+  addEventListener('load', cacheItems);
+  setTimeout(cacheItems, 300);
+
+  onRead(() => {
+    const rTopPage = secTopPage - state.y;
+    rTop = rTopPage;
+    onScreen = rTopPage + secH > 0 && rTopPage < state.vh;
+    if (!onScreen) return;
+    if (!itemOffsets.length) cacheItems();
+    for (let i = 0; i < items.length; i++) {
+      boxes[i] = { top: itemOffsets[i].topPage - state.y, height: itemOffsets[i].height };
+    }
     if (nowBox) {
       const nr = nowBox.getBoundingClientRect();
       hasNow = nr.height > 0 && nr.width > 0;
@@ -206,12 +233,11 @@ function timeline(root) {
       // far: distance from the runner's line, for depth (dim and shrink a little).
       const prog = clamp((mid - b.top) / Math.max(1, b.height + 22));
       const far = clamp(d / (state.vh * 0.55));
-      if (Math.abs((it._p ?? -1) - prog) > 0.004) { it._p = prog; parts[i].bar.style.transform = `scaleX(${prog.toFixed(3)})`; }
-      if (Math.abs((it._f ?? -1) - far) > 0.01) {
+      if (Math.abs((it._p ?? -1) - prog) > 0.008) { it._p = prog; parts[i].bar.style.transform = `scaleX(${prog.toFixed(3)})`; }
+      if (Math.abs((it._f ?? -1) - far) > 0.025) {
         it._f = far;
-        // Cards further from the runner's line dim and shrink a little.
+        // Cards further from the runner's line dim gently via their dedicated opacity overlay.
         parts[i].dim.style.opacity = (far * 0.4).toFixed(3);
-        parts[i].card.style.scale = (1 - far * 0.05).toFixed(4);
       }
     }
     if (best !== active) {
@@ -219,7 +245,7 @@ function timeline(root) {
       active = best;
       if (active) {
         active.classList.add('is-active');
-        now.textContent = active.dataset.time;
+        setText(now, active.dataset.time);
         signals.tlSide = active.dataset.side === 'l' ? -1 : 1;
       }
     }
@@ -237,8 +263,10 @@ function timeline(root) {
           stageY += (targetY - stageY) * Math.min(1, (dt || 0.016) * 10);
         }
         if (Math.abs(stageY - before) > 0.05) tlStage.style.transform = `translate3d(0, ${stageY.toFixed(1)}px, 0)`;
+        return Math.abs(targetY - stageY) > 0.1;
       }
     }
+    return false;
   });
 }
 
@@ -281,6 +309,7 @@ function awards(root) {
     p > 0.08 ? '3rd Place Copper Vault Unlocked' :
     'Scroll to unlock vault';
 
+  const shownOrder = order.map(() => false);
   track(pin, p => {
     signals.awardsP = p;
     const v = p.toFixed(4);
@@ -291,7 +320,7 @@ function awards(root) {
     let revealed = 0;
     order.forEach((c, i) => {
       const on = p > thresholds[i] || reduced;
-      c.classList.toggle('in', on);
+      if (shownOrder[i] !== on) { shownOrder[i] = on; c.classList.toggle('in', on); }
       if (on) revealed += Number(c.dataset.val) || 0;
       const amt = c.querySelector('[data-count]');
       if (on && amt && !counted.has(c)) {
@@ -375,17 +404,20 @@ function awards(root) {
       }
     };
 
-    const setChestOpen = open => {
+    const setChestOpen = (open, { sparks = true } = {}) => {
       lootZone.classList.toggle('is-open', open);
       chestBtn?.setAttribute('aria-expanded', String(open));
       if (chestPanel) chestPanel.hidden = !open;
-      if (open) burstSparks();
+      if (open && sparks) burstSparks();
     };
+
+    // Keep loot chest layout pre-expanded so scrolling into Prizes triggers zero mid-scroll reflow.
+    setChestOpen(true, { sparks: false });
 
     const autoIo = new IntersectionObserver(entries => {
       if (!entries[0]?.isIntersecting) return;
       autoIo.disconnect();
-      if (!userToggled && !lootZone.classList.contains('is-open')) setChestOpen(true);
+      if (!userToggled) burstSparks();
     }, { threshold: 0.35 });
     autoIo.observe(lootZone);
 
@@ -460,6 +492,7 @@ function crew(root) {
   // distance from the middle of the strip (positions cached, no layout reads).
   const cards = $$('.pv-player', trackEl);
   let offs = [], half = 1;
+  const clampedCard = cards.map(() => false);
   const cache = () => { offs = cards.map(c => c.offsetLeft + c.offsetWidth / 2); half = strip.clientWidth / 2; };
   cache();
   addEventListener('resize', cache);
@@ -467,13 +500,16 @@ function crew(root) {
   const curve = () => {
     if (reduced) return;
     for (let i = 0; i < cards.length; i++) {
-      const d = clamp((x + offs[i] - half) / half, -1.4, 1.4);
-      // The transform itself: custom properties here restyled every card's canvas each frame.
+      const rawD = (x + offs[i] - half) / half;
+      const d = clamp(rawD, -1.4, 1.4);
+      const isEdge = Math.abs(rawD) >= 1.4;
+      if (isEdge && clampedCard[i]) continue;
+      clampedCard[i] = isEdge;
       cards[i].style.transform = `perspective(1100px) translateZ(${(-Math.abs(d) * 70).toFixed(1)}px) rotateY(${(-d * 26).toFixed(2)}deg)`;
     }
   };
   onFrame(dt => {
-    if (!visible) return;
+    if (!visible || document.hidden) return false;
     const boost = clamp(state.vy / 1800, -2.5, 2.5);
     if (!drag) {
       vx += ((reduced ? 0 : -38 - Math.abs(boost) * 260) - vx) * Math.min(1, dt * 4);
@@ -485,6 +521,7 @@ function crew(root) {
     trackEl.style.transform = `translate3d(${x}px,0,0) skewX(${skew.toFixed(2)}deg)`;
     curve();
     signals.railV = drag ? 0 : vx;
+    return true;
   });
   strip.addEventListener('pointerdown', e => {
     drag = { x0: e.clientX, start: x, t: performance.now() };
@@ -518,7 +555,7 @@ function past(root) {
     if (idx === activeIdx) return;
     activeIdx = idx;
     const n = String(idx + 1).padStart(2, '0');
-    if (count && count.textContent !== n) count.textContent = n;
+    if (count) setText(count, n);
     cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
     pips.forEach((pip, i) => pip.classList.toggle('is-active', i === idx));
   };
@@ -571,11 +608,12 @@ function past(root) {
   // Phones scroll the rail natively; its offset is read before any writes.
   onRead(() => { if (!dist) railX = -rail.scrollLeft; });
   onFrame(dt => {
-    if (!railOn && Math.abs(signals.railV) < 1) return;
+    if (!railOn && Math.abs(signals.railV) < 1) return false;
     const x = dist ? tx : railX;
     const v = (x - lastX) / Math.max(dt, 0.001);
     lastX = x;
     signals.railV += (v - signals.railV) * Math.min(1, dt * 8);
+    return railOn && Math.abs(signals.railV) >= 0.5;
   });
   rail.addEventListener('scroll', () => {
     const i = Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1));
@@ -723,15 +761,20 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     }
   };
   const near = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !cancelQuiet) cancelQuiet = whenQuiet(build);
-  }, { rootMargin: '400% 0px' });
-  const close = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) build(); }, { rootMargin: '1200px 0px' });
+    if (entry.isIntersecting && !cancelQuiet) cancelQuiet = whenQuiet(build, { quiet: 250 });
+  }, { rootMargin: '250% 0px' });
+  const close = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) build(); }, { rootMargin: '140px 0px' });
   near.observe(sec);
   close.observe(sec);
 
-  onFrame(() => {
+  const syncShow = () => {
     const show = want && (reduced || !signals.runnerIn);
     if (show !== shown) { shown = show; over?.classList.toggle('is-done', show); }
+  };
+
+  onFrame(() => {
+    syncShow();
+    return false;
   });
 
   track($('.pv-void-pin', sec), p => {
@@ -740,6 +783,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     endScene?.setProgress(p);
     // Wait until the character has plummeted deep into the End Portal before emerging the headline.
     want = p > 0.44 || reduced;
+    syncShow();
   });
 }
 
@@ -759,12 +803,13 @@ function partners(root) {
   const tickW = widthOf(tick);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(tick);
   onFrame(dt => {
-    if (!visible) return;
+    if (!visible || document.hidden) return false;
     v += ((40 + Math.min(700, Math.abs(state.vy) * 0.6)) - v) * Math.min(1, dt * 4);
     tx -= v * dt;
     const w = tickW() / 4;
     if (w > 0 && -tx >= w) tx += w;
     tick.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
+    return true;
   });
 }
 
@@ -780,13 +825,14 @@ function marquees(root) {
     row.addEventListener('pointerenter', () => { hover = true; });
     row.addEventListener('pointerleave', () => { hover = false; });
     onFrame(dt => {
-      if (!visible) return;
+      if (!visible || document.hidden) return false;
       const w = rowW() / 3;
       if (x === -1) x = -w;
       v += (((hover ? 0 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 6);
       x += dir * v * dt;
       if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
       trackEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+      return true;
     });
   }
 }

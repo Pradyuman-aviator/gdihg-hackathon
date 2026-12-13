@@ -1,5 +1,6 @@
 // Page-view countdown, snow and scroll parallax.
 import { onFrame, onLite, reduced, state } from './scroll.js';
+import { setText } from './fx.js';
 
 // ---------- Countdown ----------
 function countdown(el) {
@@ -20,7 +21,7 @@ function countdown(el) {
     units.forEach(([, size], i) => {
       const v = String(i === 0 ? Math.floor(s / size) : Math.floor(s / size) % (i === 1 ? 24 : 60)).padStart(2, '0');
       if (spans[i].textContent !== v) {
-        spans[i].textContent = v;
+        setText(spans[i], v);
         if (!reduced) spans[i].classList.add('flip');
       }
     });
@@ -33,8 +34,22 @@ export function initHero(root) {
   const hero = root.querySelector('.pv-hero');
   if (!hero) return;
   countdown(hero.querySelector('.pv-count'));
+  initWordmarkGlint(hero);
   initParallax(hero);
   initSnow(hero);
+}
+
+// GPU-composited diagonal glint sweep masked by the static wordmark artwork,
+// replacing per-path SVG opacity animation that repainted the drop-shadowed wordmark.
+function initWordmarkGlint(hero) {
+  if (reduced) return;
+  const wm = hero.querySelector('.pv-wordmark');
+  if (!wm || wm.querySelector('.pv-wordmark-glint')) return;
+  const glint = document.createElement('div');
+  glint.className = 'pv-wordmark-glint';
+  glint.setAttribute('aria-hidden', 'true');
+  glint.append(document.createElement('i'));
+  wm.append(glint);
 }
 
 function makeFlakeSprite(rgb) {
@@ -57,7 +72,8 @@ function initSnow(hero) {
   const canvas = document.createElement('canvas');
   canvas.className = 'pv-hero-snow';
   canvas.setAttribute('aria-hidden', 'true');
-  bg.append(canvas);
+  // Sibling outside .pv-hero-bg so per-frame snow draws never re-apply .pv-hero-bg's CSS mask.
+  bg.after(canvas);
 
   const ctx = canvas.getContext('2d');
   const sprites = [
@@ -97,10 +113,10 @@ function initSnow(hero) {
     const rect = bg.getBoundingClientRect();
     w = Math.max(1, Math.round(rect.width));
     h = Math.max(1, Math.round(rect.height));
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Soft glowing dots stay crisp at 1x resolution with 2.25x fewer fill pixels than 1.5x.
+    dpr = 1;
+    canvas.width = w;
+    canvas.height = h;
     const targetCount = mobile
       ? Math.min(44, Math.max(26, Math.round((w * h) / 14000)))
       : Math.min(82, Math.max(46, Math.round((w * h) / 19000)));
@@ -114,13 +130,15 @@ function initSnow(hero) {
 
   let elapsed = 0;
   const stop = onFrame(dt => {
-    if (document.hidden || state.y > h + 80) return;
+    if (document.hidden || state.y > h + 80) return false;
     elapsed += dt;
     // Smooth, organic mountain wind gusts blowing left-to-right with gentle swirl.
     const gust = 46 + Math.sin(elapsed * 0.42) * 26 + Math.sin(elapsed * 1.12) * 11;
     const scrollLift = state.vy * 0.04;
 
     ctx.clearRect(0, 0, w, h);
+    const fadeStart = h * 0.7;
+    const fadeSpan = Math.max(1, h - fadeStart);
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       const wave = Math.sin(elapsed * f.freq + f.phase);
@@ -135,17 +153,8 @@ function initSnow(hero) {
       }
 
       const twinkle = 0.78 + Math.sin(elapsed * 2.1 + f.phase) * 0.22;
-      ctx.globalAlpha = f.alpha * twinkle;
-      // Foreground flakes get a subtle silky wind streak during gusts.
-      if (f.depth > 0.76 && vx > 58) {
-        ctx.strokeStyle = 'rgba(235, 246, 255, 0.34)';
-        ctx.lineWidth = Math.max(1, f.size * 0.16);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(f.x, f.y);
-        ctx.lineTo(f.x - vx * 0.032, f.y - vy * 0.032);
-        ctx.stroke();
-      }
+      const edgeFade = f.y > fadeStart ? Math.max(0, 1 - (f.y - fadeStart) / fadeSpan) : 1;
+      ctx.globalAlpha = f.alpha * twinkle * edgeFade;
       const half = f.size * 0.5;
       ctx.drawImage(f.sprite, f.x - half, f.y - half, f.size, f.size);
     }
@@ -173,15 +182,16 @@ function initParallax(hero) {
   let shown = -1, k = 0, heroH = hero.offsetHeight;
   addEventListener('resize', () => { heroH = hero.offsetHeight; });
   onFrame(dt => {
-    if (state.y > heroH * 1.2 && shown > 0.99) return;
+    if (state.y > heroH * 1.2 && shown > 0.99) return false;
     const target = Math.min(1, Math.max(0, state.y / Math.max(1, heroH)));
     k += (target - k) * Math.min(1, dt * 10);
-    if (Math.abs(k - shown) <= 0.0005 || k > 1.01) return;
+    if (Math.abs(k - shown) <= 0.0005 || k > 1.01) return Math.abs(target - k) > 0.001;
     shown = k;
     media.style.transform = `scale(${(1 + k * 0.14).toFixed(4)})`;
     dim.style.opacity = (k * 0.28).toFixed(3);
     inner.style.transform = `translate3d(0, ${k * -8}vh, 0) scale(${1 - k * 0.06})`;
     inner.style.opacity = String(Math.max(0, 1 - k * 1.45));
     if (cue) cue.style.opacity = String(Math.max(0, 1 - k * 5));
+    return Math.abs(target - k) > 0.0005;
   });
 }

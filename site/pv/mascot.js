@@ -160,109 +160,16 @@ export async function initMascot(root, { skin = '' } = {}) {
     });
   }
 
-  // ---------- End Portal pit, End sparks and emblem burst ----------
-  const crater = new THREE.Group();
-  crater.visible = false;
-  scene.add(crater);
-  const TILT = 0.62;
-  const craterBody = new THREE.Group();
-  craterBody.rotation.x = TILT;
-  crater.add(craterBody);
-  let portalWellMat = null, portalWellTex = null, eyeMeshes = null;
-  {
-    const box = new THREE.BoxGeometry(1, 1, 1);
-    const frameCoords = [];
-    for (const s of [-1.06, 1.06]) {
-      for (const o of [-0.54, 0, 0.54]) {
-        frameCoords.push([o, s], [s, o]);
-      }
-    }
-    const baseStone = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0xd9d594 }), 12);
-    const topTrim = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0x245b57 }), 12);
-    eyeMeshes = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0x34d399 }), 12);
-    const eyeCores = new THREE.InstancedMesh(box, new THREE.MeshBasicMaterial({ color: 0xd1fae5 }), 12);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    for (let i = 0; i < frameCoords.length; i++) {
-      const [fx, fz] = frameCoords[i];
-      p.set(fx, -0.04, fz); s.set(0.49, 0.24, 0.49);
-      baseStone.setMatrixAt(i, m.compose(p, q, s));
-      p.set(fx, 0.11, fz); s.set(0.51, 0.08, 0.51);
-      topTrim.setMatrixAt(i, m.compose(p, q, s));
-      p.set(fx, 0.19, fz); s.set(0.22, 0.1, 0.22);
-      eyeMeshes.setMatrixAt(i, m.compose(p, q, s));
-      p.set(fx, 0.21, fz); s.set(0.09, 0.09, 0.09);
-      eyeCores.setMatrixAt(i, m.compose(p, q, s));
-    }
-    // Outer step corners of End Stone for a grounded shrine silhouette.
-    const plinth = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0xbcb676 }), 4);
-    const cornerPos = [[-1.08, -1.08], [1.08, -1.08], [-1.08, 1.08], [1.08, 1.08]];
-    for (let i = 0; i < 4; i++) {
-      p.set(cornerPos[i][0], -0.09, cornerPos[i][1]); s.set(0.42, 0.14, 0.42);
-      plinth.setMatrixAt(i, m.compose(p, q, s));
-    }
-    craterBody.add(plinth, baseStone, topTrim, eyeMeshes, eyeCores);
-
-    // Cosmic End Portal surface: deep void sprinkled with cyan, violet & emerald stars (repeats cleanly as it scrolls).
-    const pc = document.createElement('canvas'); pc.width = pc.height = 128;
-    const pg = pc.getContext('2d');
-    const bgGrad = pg.createRadialGradient(64, 64, 8, 64, 64, 78);
-    bgGrad.addColorStop(0, '#1e0b36');
-    bgGrad.addColorStop(0.55, '#0b0519');
-    bgGrad.addColorStop(1, '#030108');
-    pg.fillStyle = bgGrad;
-    pg.fillRect(0, 0, 128, 128);
-    const starCols = ['#e9d5ff', '#a855f7', '#5eead4', '#34d399', '#f0abfc', '#fde68a'];
-    for (let k = 0; k < 140; k++) {
-      const sx = (k * 73 + 17) % 126;
-      const sy = (k * 41 + 29) % 126;
-      const sz = k % 5 === 0 ? 3 : k % 2 === 0 ? 2 : 1;
-      pg.fillStyle = starCols[k % starCols.length];
-      pg.globalAlpha = 0.45 + (k % 5) * 0.13;
-      pg.fillRect(sx, sy, sz, sz);
-    }
-    pg.globalAlpha = 1;
-    portalWellTex = new THREE.CanvasTexture(pc);
-    portalWellTex.colorSpace = THREE.SRGBColorSpace;
-    portalWellTex.wrapS = portalWellTex.wrapT = THREE.RepeatWrapping;
-    portalWellMat = new THREE.MeshBasicMaterial({ map: portalWellTex });
-    const pit = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.72), portalWellMat);
-    pit.rotation.x = -Math.PI / 2;
-    pit.position.y = 0.04;
-
-    // Soft glowing violet-teal rim haze around the portal frame.
-    const hc = document.createElement('canvas'); hc.width = hc.height = 128;
-    const hg = hc.getContext('2d');
-    const hGrad = hg.createRadialGradient(64, 64, 24, 64, 64, 64);
-    hGrad.addColorStop(0, 'rgba(168,85,247,0.45)');
-    hGrad.addColorStop(0.55, 'rgba(45,212,191,0.22)');
-    hGrad.addColorStop(1, 'rgba(0,0,0,0)');
-    hg.fillStyle = hGrad; hg.fillRect(0, 0, 128, 128);
-    const haloTex = new THREE.CanvasTexture(hc); haloTex.colorSpace = THREE.SRGBColorSpace;
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, depthWrite: false }));
-    halo.rotation.x = -Math.PI / 2;
-    halo.position.y = 0.045;
-    craterBody.add(pit, halo);
-  }
-  // The crater floor plane in world space, for sinking the runner into it.
-  // The runner's materials always have this one plane; away from the crater
-  // it is moved far below everything, so it clips nothing. Switching the
-  // planes on and off instead would link a second set of shaders mid-scroll.
+  // ---------- End Portal anchor (3D visuals live in EndDimensionScene) ----------
+  const crater = { position: new THREE.Vector3(), visible: false };
+  const cEmber = new THREE.Color(0xc084fc), cAsh = new THREE.Color(0x2dd4bf);
+  // Kept for compatibility with floorPlane clipping cleanup when leaving crater slots.
   const floorPlane = new THREE.Plane();
   const up = new THREE.Vector3();
   const NO_CLIP = new THREE.Vector3(0, 1, 0);
   const unclip = () => floorPlane.set(NO_CLIP, 1e6);
   unclip();
   for (const m of mats) m.clippingPlanes = [floorPlane];
-
-  // End Portal sparks that burst out of the portal after the runner falls in.
-  const NP = 90;
-  const sparks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), NP);
-  sparks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  const seeds = Array.from({ length: NP }, () => ({ a: Math.random() * Math.PI * 2, r: 0.4 + Math.random() * 1.6, h: 0.8 + Math.random() * 2.6, s: 0.5 + Math.random(), spin: Math.random() * 6 }));
-  const cEmber = new THREE.Color(0xc084fc), cAsh = new THREE.Color(0x2dd4bf), cGold = new THREE.Color(0x34d399), tmpC = new THREE.Color();
-  for (let i = 0; i < NP; i++) sparks.setColorAt(i, cAsh);
-  sparks.visible = false;
-  scene.add(sparks);
 
   // ---------- Dust puffs and the ember trail (time based) ----------
   const NPUFF = 40;
@@ -476,7 +383,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (inCrater) {
       sink = smooth(0.02, 0.3, local);
       pose = 'flail';
-      up.set(0, Math.cos(TILT), Math.sin(TILT));
+      up.set(0, 1, 0);
       floorPlane.setFromNormalAndCoplanarPoint(up, crater.position);
       tgt.copy(crater.position).addScaledVector(up, -sink * h * 1.3);
       tgt.y -= 0.02;
@@ -621,7 +528,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   // linked them all again. The canvas is cleared in the same task: the frame
   // on screen never shows this render.
   function warm() {
-    const hidden = [trophy, crater, sparks, puffs, runner, ...wings].filter(o => !o.visible);
+    const hidden = [trophy, puffs, runner, ...wings].filter(o => !o.visible);
     for (const o of hidden) o.visible = true;
     renderer.render(scene, camera);
     for (const o of hidden) o.visible = false;
@@ -664,7 +571,6 @@ export async function initMascot(root, { skin = '' } = {}) {
     if (cs) {
       toWorld(cs.rect.left + cs.rect.width / 2, cs.rect.top + cs.rect.height * 0.55, crater.position);
       crater.visible = false;
-      sparks.visible = false;
     }
 
     // Runner.
@@ -725,7 +631,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     const sh = signals.shake;
     if (sh > 0.02) { canvas.style.translate = `${((Math.random() - 0.5) * 10 * sh).toFixed(1)}px ${((Math.random() - 0.5) * 8 * sh).toFixed(1)}px`; shaken = true; }
     else if (shaken) { canvas.style.translate = ''; shaken = false; }
-    const draw = visible || trophy.visible || crater.visible || any;
+    const draw = visible || trophy.visible || any;
     if (draw && fit()) renderer.render(scene, camera);
     else if (lastVis) renderer.clear();
     lastVis = draw;
@@ -733,13 +639,6 @@ export async function initMascot(root, { skin = '' } = {}) {
   });
 
   // ---------- Window ----------
-  // The canvas covers only the box round what is drawn (the runner and its
-  // dust, the trophy, the crater and its embers), not the whole screen, and
-  // moves with it. camera.setViewOffset renders that part of the full-screen
-  // view, so everything appears exactly where a full-screen canvas would put
-  // it, while the GPU clears, draws, resolves and composites a fraction of
-  // the pixels. The canvas is reallocated only when the box outgrows it or
-  // shrinks to under half of it.
   const box = { x0: 0, y0: 0, x1: 0, y1: 0 };
   // Adds a box round a world point at depth z: half-width rx, from dy0 below to dy1 above (world units).
   function cover(x, y, z, rx, dy0, dy1) {
@@ -748,13 +647,12 @@ export async function initMascot(root, { skin = '' } = {}) {
     box.x0 = Math.min(box.x0, sx - rx * ppu * f); box.x1 = Math.max(box.x1, sx + rx * ppu * f);
     box.y0 = Math.min(box.y0, sy - dy1 * ppu * f); box.y1 = Math.max(box.y1, sy + dy0 * ppu * f);
   }
-  const STEP = 64, PAD = 24;
+  const STEP = 128, PAD = 48;
   function fit() {
     box.x0 = box.y0 = Infinity; box.x1 = box.y1 = -Infinity;
     // Runner: arms raised, wings and squash all stay inside these bounds.
     if (runner.visible) cover(pos.x, pos.y, z, height * 0.8, height * 0.25, height * 1.65);
     if (trophy.visible) { const th = trophy.scale.x; cover(trophy.position.x, trophy.position.y, 0, th * 0.65, th * 0.1, th * 1.1); }
-    if (crater.visible) { const sc = crater.scale.x; cover(crater.position.x, crater.position.y, crater.position.z, sc * 2.5, sc * 1.4, sc * (sparks.visible ? 5.8 : 1.4)); }
     for (let i = 0; i < NPUFF; i++) { const s = puffState[i]; if (s.life > 0) cover(s.p.x, s.p.y, s.p.z, s.s * 1.3, s.s * 1.3, s.s * 1.3); }
     // On screen only, with a margin.
     const x0 = Math.max(0, box.x0 - PAD), y0 = Math.max(0, box.y0 - PAD);
@@ -776,31 +674,6 @@ export async function initMascot(root, { skin = '' } = {}) {
     }
     camera.setViewOffset(vw, vh, win.x, win.y, win.cw, win.ch);
     return true;
-  }
-
-  // Embers burst out of the crater as the runner disappears, then rise and fade.
-  const em = new THREE.Matrix4(), eq = new THREE.Quaternion(), es = new THREE.Vector3(), ep = new THREE.Vector3(), eu = new THREE.Euler();
-  function emblem(vp, sc) {
-    const burst = smooth(0.26, 0.42, vp), fade = smooth(0.4, 0.62, vp);
-    sparks.visible = burst > 0.001 && fade < 0.999;
-    if (!sparks.visible) return;
-    const c = crater.position;
-    for (let i = 0; i < NP; i++) {
-      const s = seeds[i];
-      const x = Math.cos(s.a) * s.r * burst * (1 + fade * 0.4);
-      const y = s.h * 0.6 * burst + 0.15 + fade * s.h * 0.9;
-      const zz = Math.sin(s.a) * s.r * 0.5 * burst;
-      const size = 0.08 * s.s * (1 - fade);
-      eu.set(s.spin * vp * 6, s.spin, 0);
-      eq.setFromEuler(eu);
-      ep.set(c.x + x * sc, c.y + y * sc, c.z + zz * sc);
-      es.setScalar(size * sc);
-      sparks.setMatrixAt(i, em.compose(ep, eq, es));
-      tmpC.copy(cAsh).lerp(cEmber, Math.min(1, burst * 1.3)).lerp(cGold, fade * 0.6);
-      sparks.setColorAt(i, tmpC);
-    }
-    sparks.instanceMatrix.needsUpdate = true;
-    sparks.instanceColor.needsUpdate = true;
   }
 
   // For checks: the runner's box on screen, and what the director is doing.

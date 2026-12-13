@@ -111,17 +111,18 @@ body.pv-on [data-to] {
   overflow-x: clip;
 }
 
-/* Background: basalt with a faint grain and deep aurora/ember glows. */
+/* Background: basalt with faint aurora/ember glows on a static composited layer. */
 #pv::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  contain: strict;
   background:
-    radial-gradient(60% 42% at 20% 18%, rgba(16, 185, 129, .055), transparent 70%),
-    radial-gradient(50% 40% at 85% 75%, rgba(133, 112, 86, .05), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .8 0 0 0 0 .6 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(60% 42% at 20% 18%, rgba(16, 185, 129, .06), transparent 70%),
+    radial-gradient(50% 40% at 85% 75%, rgba(133, 112, 86, .055), transparent 70%),
     var(--bg);
 }
 
@@ -201,7 +202,7 @@ body.pv-on [data-to] {
 }
 
 .pv-about .pv-h {
-  filter: drop-shadow(0 2px 0 #132c40);
+  text-shadow: 0 2px 0 #132c40;
 }
 
 .pv-timeline {
@@ -592,11 +593,10 @@ body.pv-on [data-to] {
 }
 
 .pv-btn-ghost {
-  background: rgba(9, 17, 28, .72);
+  background: rgba(9, 17, 28, .86);
   border: 1px solid rgba(52, 211, 153, .45);
   color: #ecfdf5;
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 8px 24px -10px rgba(0, 0, 0, .7);
-  backdrop-filter: blur(10px);
 }
 
 .pv-btn-ghost b,
@@ -651,13 +651,11 @@ body.pv-on [data-split].in .pv-ch {
   from {
     opacity: 0;
     transform: translate3d(0, 34px, 0);
-    filter: blur(6px);
   }
 
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -714,11 +712,9 @@ body.pv-on [data-split].in .pv-ch {
   gap: 10px;
   padding: 0 10px 0 16px;
   transform: translate3d(-50%, 0, 0);
-  background: rgba(9, 16, 26, .68);
+  background: rgba(9, 16, 26, .91);
   border: 1px solid rgba(92, 174, 182, .28);
   border-radius: 12px;
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .14), 0 16px 38px -18px rgba(0, 0, 0, .92), 0 0 26px -10px rgba(56, 140, 153, .42);
   transition: transform .5s var(--ease), opacity .35s var(--ease), background-color .4s, border-color .4s, box-shadow .4s;
   animation: pv-bar-in 1s .2s var(--ease) backwards;
@@ -1186,6 +1182,7 @@ body.pv-in-void .pv-progress i {
   bottom: -200px;
   z-index: -1;
   overflow: hidden;
+  contain: layout paint;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 48%, rgba(0, 0, 0, .82) 64%, rgba(0, 0, 0, .46) 78%, rgba(0, 0, 0, .14) 90%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0, #000 48%, rgba(0, 0, 0, .82) 64%, rgba(0, 0, 0, .46) 78%, rgba(0, 0, 0, .14) 90%, transparent 100%);
@@ -1221,10 +1218,11 @@ body.pv-in-void .pv-progress i {
 
 .pv-hero-snow {
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + 200px);
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -1248,9 +1246,8 @@ body.pv-in-void .pv-progress i {
   padding: 8px 18px;
   border: 1px solid rgba(52, 211, 153, .45);
   border-radius: 6px;
-  background: rgba(8, 17, 26, .76);
+  background: rgba(8, 17, 26, .88);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .16), 0 0 22px -6px rgba(16, 185, 129, .45);
-  backdrop-filter: blur(8px);
   font: 500 12px/1.2 var(--f-label);
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -1284,7 +1281,8 @@ body.pv-in-void .pv-progress i {
 
 .pv-wordmark-img {
   opacity: 0;
-  filter: drop-shadow(0 0 24px rgba(57, 159, 160, .28)) drop-shadow(0 14px 24px rgba(4, 9, 18, .88));
+  transform: translate3d(0, 0, 0);
+  filter: drop-shadow(0 12px 22px rgba(4, 9, 18, .86));
 }
 
 .has-art .pv-wordmark-img {
@@ -1303,31 +1301,41 @@ body.pv-in-void .pv-progress i {
   opacity: 1;
 }
 
-/* Only the stone catches the light. Leave the snow, mountain and shadows still. */
 .pv-letters path {
   fill: #d8fcff;
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .has-art .pv-letters path {
-    animation: pv-glint 6.8s ease-in-out infinite;
-    animation-delay: calc(.55s + var(--letter, 0) * 95ms);
-  }
-
-  .pv-letters path:nth-of-type(2) { --letter: 1; }
-  .pv-letters path:nth-of-type(3) { --letter: 2; }
-  .pv-letters path:nth-of-type(4) { --letter: 3; }
-  .pv-letters path:nth-of-type(5) { --letter: 4; }
-  .pv-letters path:nth-of-type(6) { --letter: 5; }
-  .pv-letters path:nth-of-type(7) { --letter: 6; }
-  .pv-letters path:nth-of-type(8) { --letter: 7; }
-  .pv-letters path:nth-of-type(9) { --letter: 8; }
+/* Compositor-only glint sheen masked once by the wordmark artwork; avoids per-path SVG repaints. */
+.pv-wordmark-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  -webkit-mask: url("../../assets/hero-title.webp") center / contain no-repeat;
+  mask: url("../../assets/hero-title.webp") center / contain no-repeat;
 }
 
-@keyframes pv-glint {
-  0%, 9%, 100% { opacity: 0; }
-  4% { opacity: .4; }
+.has-art .pv-wordmark-glint {
+  opacity: 1;
+}
+
+.pv-wordmark-glint i {
+  display: block;
+  position: absolute;
+  inset: -12% auto -12% -34%;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, rgba(216, 252, 255, .42) 50%, transparent);
+  will-change: transform, opacity;
+  opacity: 0;
+  animation: pv-wm-glint 6.8s var(--ease) infinite;
+}
+
+@keyframes pv-wm-glint {
+  0%, 72% { transform: translate3d(0, 0, 0) skewX(-20deg); opacity: 0; }
+  78% { opacity: 1; }
+  100% { transform: translate3d(520%, 0, 0) skewX(-20deg); opacity: 0; }
 }
 
 .pv-wordmark::before {
@@ -1370,10 +1378,9 @@ body.pv-in-void .pv-progress i {
   border-radius: 6px;
   text-align: center;
   overflow: hidden;
-  background: rgba(9, 16, 26, .78);
+  background: rgba(9, 16, 26, .88);
   border: 1px solid rgba(52, 211, 153, .42);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .18), inset 0 -2px 0 rgba(6, 78, 59, .55), 0 10px 26px -10px rgba(0, 0, 0, .85), 0 0 20px -8px rgba(16, 185, 129, .4);
-  backdrop-filter: blur(8px);
 }
 
 .pv-unit b {
@@ -1692,8 +1699,6 @@ body.pv-in-void .pv-progress i {
   padding-bottom: 0;
 }
 
-/* Starry/aurora backdrop wrapper: extends past top and bottom with smooth gradient masks
-   matching Hero -> About so Timeline flows naturally between sections with zero hard edges. */
 .pv-timeline-wrap-bg {
   position: absolute;
   top: -160px;
@@ -1719,8 +1724,8 @@ body.pv-in-void .pv-progress i {
   position: absolute;
   inset: -3% 0;
   z-index: 0;
+  transform: translate3d(0, 0, 0);
   background: #070e1b url("../../assets/timeline-bg.webp") center 34% / cover no-repeat;
-  filter: brightness(.92) contrast(1.06) saturate(1.08);
 }
 
 .pv-timeline-aurora {
@@ -1728,11 +1733,10 @@ body.pv-in-void .pv-progress i {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  mix-blend-mode: screen;
   background:
-    radial-gradient(56% 34% at 26% 18%, rgba(45, 212, 191, .16), transparent 72%),
-    radial-gradient(52% 30% at 76% 22%, rgba(52, 211, 153, .14), transparent 72%),
-    radial-gradient(48% 36% at 50% 66%, rgba(56, 189, 248, .08), transparent 74%);
+    radial-gradient(56% 34% at 26% 18%, rgba(45, 212, 191, .13), transparent 72%),
+    radial-gradient(52% 30% at 76% 22%, rgba(52, 211, 153, .11), transparent 72%),
+    radial-gradient(48% 36% at 50% 66%, rgba(56, 189, 248, .06), transparent 74%);
 }
 
 .pv-timeline-shade {
@@ -1770,8 +1774,6 @@ body.pv-in-void .pv-progress i {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .65) 10%, #000 20%, #000 78%, rgba(0, 0, 0, .5) 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .65) 10%, #000 20%, #000 78%, rgba(0, 0, 0, .5) 90%, transparent 100%);
 }
 
 .pv-tl-sticky {
@@ -1853,17 +1855,16 @@ body.pv-in-void .pv-progress i {
   left: 50%;
   top: calc(38% - 46px);
   transform: translateX(-50%);
+  contain: layout style;
   margin: 0;
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(8, 20, 34, .84);
+  background: rgba(8, 20, 34, .92);
   border: 1px solid rgba(45, 212, 191, .45);
   box-shadow: 0 0 22px -6px rgba(20, 184, 166, .4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   white-space: nowrap;
   font: 400 11px/1.2 var(--f-label);
   letter-spacing: .12em;
@@ -2723,8 +2724,28 @@ body.pv-in-void .pv-progress i {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .55) 4%, #000 11%, #000 88%, rgba(0, 0, 0, .55) 95%, transparent 100%);
+}
+
+.pv-awards-wrap-bg::before,
+.pv-awards-wrap-bg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pv-awards-wrap-bg::before {
+  top: 0;
+  height: 220px;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(24, 27, 23, .68) 44%, transparent 100%);
+}
+
+.pv-awards-wrap-bg::after {
+  bottom: 0;
+  height: 240px;
+  background: linear-gradient(180deg, transparent 0%, rgba(24, 27, 23, .7) 56%, var(--bg) 100%);
 }
 
 .pv-awards-bg {
@@ -2744,7 +2765,6 @@ body.pv-in-void .pv-progress i {
   transform-origin: 50% 42%;
   will-change: transform;
   transform: scale(calc(1.02 + var(--awards-p, 0) * .05)) translate3d(0, calc((var(--awards-p, .5) - .5) * -22px), 0);
-  filter: brightness(.84) contrast(1.08) saturate(1.14);
 }
 
 @media (max-aspect-ratio: 4/5), (max-width: 760px) {
@@ -2758,11 +2778,10 @@ body.pv-in-void .pv-progress i {
   position: absolute;
   inset: 0;
   z-index: 1;
-  mix-blend-mode: screen;
   background:
-    radial-gradient(46% 36% at 50% 18%, rgba(255, 214, 102, .22), rgba(52, 211, 153, .08) 55%, transparent 78%),
-    radial-gradient(28% 36% at 10% 78%, rgba(255, 195, 70, .18), transparent 72%),
-    radial-gradient(28% 36% at 90% 78%, rgba(79, 209, 197, .16), transparent 72%);
+    radial-gradient(46% 36% at 50% 18%, rgba(255, 214, 102, .16), rgba(52, 211, 153, .06) 55%, transparent 78%),
+    radial-gradient(28% 36% at 10% 78%, rgba(255, 195, 70, .14), transparent 72%),
+    radial-gradient(28% 36% at 90% 78%, rgba(79, 209, 197, .12), transparent 72%);
   animation: pv-vault-breathe 5.2s ease-in-out infinite;
 }
 
@@ -3045,7 +3064,7 @@ body.pv-in-void .pv-progress i {
   -webkit-background-clip: border-box;
   background-clip: border-box;
   color: #fef08a;
-  filter: drop-shadow(0 3px 0 #3b1764) drop-shadow(0 5px 0 #0b0514);
+  text-shadow: 0 3px 0 #3b1764, 0 5px 0 #0b0514;
 }
 
 .pv-awards-head .pv-h .pv-ch {
@@ -3065,6 +3084,7 @@ body.pv-in-void .pv-progress i {
   width: min(560px, calc(100% - var(--gut) * 2));
   margin: 6px auto 4px;
   padding: 8px 12px;
+  contain: layout style;
   background: #16141a;
   border: 3px solid #3a3346;
   border-radius: 2px;
@@ -3225,11 +3245,10 @@ body.pv-in-void .pv-progress i {
 .pv-orbit::after {
   content: "";
   position: absolute;
-  inset: 28%;
+  inset: 24%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 195, 70, .5), rgba(52, 211, 153, .16) 58%, transparent);
+  background: radial-gradient(closest-side, rgba(255, 195, 70, .42), rgba(52, 211, 153, .14) 58%, transparent);
   transform: rotateX(79deg);
-  filter: blur(6px);
 }
 
 .pv-prize {
@@ -3574,7 +3593,6 @@ body.pv-in-void .pv-progress i {
   background: transparent;
   box-shadow: none;
   border-radius: 0;
-  filter: drop-shadow(0 0 10px rgba(255, 200, 97, .45));
   animation: pv-float 6s ease-in-out infinite;
   animation-delay: calc(var(--i) * -.7s);
   opacity: calc(min(.92, var(--p, 0) * 3.5));
@@ -3586,11 +3604,6 @@ body.pv-in-void .pv-progress i {
   height: 100%;
   image-rendering: pixelated;
 }
-
-.pv-cube.pv-shard.is-emerald { filter: drop-shadow(0 0 10px rgba(46, 204, 113, .55)); }
-.pv-cube.pv-shard.is-diamond { filter: drop-shadow(0 0 10px rgba(79, 209, 197, .6)); }
-.pv-cube.pv-shard.is-amethyst { filter: drop-shadow(0 0 10px rgba(155, 93, 229, .6)); }
-.pv-cube.pv-shard.is-redstone { filter: drop-shadow(0 0 10px rgba(230, 57, 70, .6)); }
 
 .pv-cube:nth-child(1) { top: 28%; }
 .pv-cube:nth-child(2) { top: 64%; }
@@ -4274,7 +4287,6 @@ body.pv-in-void .pv-progress i {
   background-position: center 62%;
   background-size: cover;
   background-repeat: no-repeat;
-  filter: brightness(.92) saturate(1.12) contrast(1.06);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
 }
@@ -4322,7 +4334,7 @@ body.pv-in-void .pv-progress i {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(22, 8, 44, .95)) drop-shadow(0 0 22px rgba(192, 132, 252, .52));
+  filter: drop-shadow(0 3px 0 rgba(22, 8, 44, .95));
 }
 
 .pv-past .pv-h .pv-ch {
@@ -4429,9 +4441,7 @@ body.pv-in-void .pv-progress i {
   padding: 16px 18px 18px;
   border-radius: 8px;
   border: 1.5px solid rgba(216, 180, 254, .56);
-  background: linear-gradient(170deg, rgba(52, 36, 80, .86), rgba(28, 18, 48, .92));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(170deg, rgba(52, 36, 80, .92), rgba(28, 18, 48, .96));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     0 12px 30px -8px rgba(0, 0, 0, .65);
@@ -4929,8 +4939,7 @@ body.pv-in-void .pv-progress i {
   aspect-ratio: 1;
   border-radius: 50%;
   z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 24%, transparent), transparent 72%);
-  filter: blur(6px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 20%, transparent), transparent 72%);
   animation: pv-orb 7s ease-in-out infinite alternate;
 }
 
@@ -5224,14 +5233,12 @@ body.pv-in-void .pv-progress i {
   display: block;
   object-fit: cover;
   object-position: center 24%;
-  filter: brightness(1.06) contrast(1.12) saturate(1.42);
 }
 
 .pv-contact-portal-glow {
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
-  background: radial-gradient(ellipse 38% 52% at 49% 30%, rgba(217, 70, 239, .54), rgba(147, 51, 234, .34) 45%, rgba(107, 47, 209, .14) 68%, transparent 82%);
+  background: radial-gradient(ellipse 38% 52% at 49% 30%, rgba(217, 70, 239, .38), rgba(147, 51, 234, .24) 45%, rgba(107, 47, 209, .10) 68%, transparent 82%);
   opacity: calc(.72 + var(--contact-p, .5) * .28);
   animation: pv-nether-breathe 4.4s ease-in-out infinite;
 }
@@ -5239,12 +5246,11 @@ body.pv-in-void .pv-progress i {
 .pv-contact-lava-glow {
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
   background:
-    radial-gradient(32% 42% at 7% 72%, rgba(255, 120, 20, .48), transparent 72%),
-    radial-gradient(32% 42% at 93% 72%, rgba(255, 120, 20, .48), transparent 72%),
-    radial-gradient(22% 22% at 37% 24%, rgba(45, 212, 191, .22), transparent 70%),
-    radial-gradient(22% 22% at 78% 22%, rgba(45, 212, 191, .22), transparent 70%);
+    radial-gradient(32% 42% at 7% 72%, rgba(255, 120, 20, .34), transparent 72%),
+    radial-gradient(32% 42% at 93% 72%, rgba(255, 120, 20, .34), transparent 72%),
+    radial-gradient(22% 22% at 37% 24%, rgba(45, 212, 191, .16), transparent 70%),
+    radial-gradient(22% 22% at 78% 22%, rgba(45, 212, 191, .16), transparent 70%);
   animation: pv-lava-flicker 3.1s ease-in-out infinite alternate;
 }
 
@@ -5333,7 +5339,6 @@ body.pv-in-void .pv-progress i {
     0 6px 0 #6e3708,
     0 8px 0 #1f0e06,
     0 12px 24px rgba(0, 0, 0, .92);
-  filter: drop-shadow(0 0 22px rgba(250, 204, 21, .42));
 }
 
 .pv-contact-head .pv-h .pv-ch {
@@ -5360,15 +5365,13 @@ body.pv-in-void .pv-progress i {
 .pv-contact .pv-nether-card {
   position: relative;
   border-radius: 6px;
-  background: linear-gradient(180deg, rgba(19, 15, 29, .54), rgba(12, 10, 20, .64));
+  background: linear-gradient(180deg, rgba(19, 15, 29, .78), rgba(12, 10, 20, .86));
   border: 2px solid rgba(212, 162, 76, .66);
   box-shadow:
     inset 0 1px 0 rgba(255, 224, 148, .28),
     inset 0 0 38px -12px rgba(168, 85, 247, .24),
     inset 0 -3px 0 rgba(0, 0, 0, .55),
     0 24px 52px -18px rgba(0, 0, 0, .82);
-  backdrop-filter: blur(12px) saturate(1.25);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
 }
 
 .pv-contact .pv-nether-card::after {
@@ -5782,11 +5785,9 @@ body.pv-in-void .pv-progress i {
 
 .pv-faq details {
   border-radius: 6px;
-  background: rgba(15, 13, 24, .64);
+  background: rgba(15, 13, 24, .84);
   border: 1.5px solid rgba(212, 162, 76, .44);
   box-shadow: inset 0 1px 0 rgba(255, 224, 148, .12), 0 8px 20px -12px rgba(0, 0, 0, .82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
   transition: border-color .3s, background-color .3s, box-shadow .3s;
 }
@@ -5897,34 +5898,37 @@ body.pv-in-void .pv-progress i {
   background: radial-gradient(closest-side, rgba(168, 85, 247, .28), rgba(245, 158, 11, .16) 55%, transparent 78%);
 }
 
-/* Off-screen sections pause their looping decorations, so only what is visible animates. */
-.pv-off,
-.pv-off *,
-.pv-off *::before,
-.pv-off *::after {
+/* Off-screen sections pause their looping decorations cleanly without broad descendant layout/layer churn. */
+.pv-off .pv-wordmark::before,
+.pv-off .pv-wordmark-glint i,
+.pv-off .pv-cue i,
+.pv-off .pv-logo-mark,
+.pv-off .pv-streak,
+.pv-off .pv-cube,
+.pv-off .pv-podium::before,
+.pv-off .pv-orbit,
+.pv-off .pv-biome-pulse,
+.pv-off .pv-quest-icon,
+.pv-off .pv-quest-orb::before,
+.pv-off .pv-contact-portal-glow,
+.pv-off .pv-contact-lava-glow,
+.pv-off .pv-tabs button[aria-selected="true"],
+.pv-off .pv-tl-icon,
+.pv-off .pv-bldg-banner,
+.pv-off .pv-bldg-smoke,
+.pv-off .pv-bldg-forge,
+.pv-off .pv-bldg-torch,
+.pv-off .pv-bldg-lantern {
   animation-play-state: paused !important;
 }
 
-/* They also drop transforms and layer hints, so the browser keeps no composited layers for them:
-   phones slow down with every layer. Runner slots keep theirs, since the runner reads their positions. */
-.pv-off *:not(.pv-slot),
-.pv-off *:not(.pv-slot)::before,
-.pv-off *:not(.pv-slot)::after {
-  transform: none !important;
-  will-change: auto !important;
-}
-
-/* A paused animation still keeps its layer, so off-screen loops are detached outright. Reveals are left
-   alone so they do not replay; 3D flip cards flatten while away. */
-.pv-off *:not([data-r], .pv-ch, .pv-intro, .pv-slot),
-.pv-off *::before,
-.pv-off *::after {
-  animation: none !important;
-}
-
-.pv-off * {
-  transform-style: flat !important;
-  backface-visibility: visible !important;
+@media (hover: none) and (max-width: 760px) {
+  .pv-off *:not(.pv-slot),
+  .pv-off *:not(.pv-slot)::before,
+  .pv-off *:not(.pv-slot)::after {
+    transform: none !important;
+    will-change: auto !important;
+  }
 }
 
 /* The card tilt follows a mouse; on touch screens cards stay flat (a 3D transform gives each its own layer). */
@@ -6264,16 +6268,13 @@ body.pv-in-void .pv-progress i {
   overflow: hidden;
   isolation: isolate;
   position: relative;
-  background: linear-gradient(155deg, rgba(10, 26, 40, .68), rgba(7, 17, 29, .8));
+  background: linear-gradient(155deg, rgba(10, 26, 40, .86), rgba(7, 17, 29, .92));
   border: 1px solid rgba(45, 212, 191, .34);
   box-shadow: inset 0 1px 0 rgba(167, 243, 208, .12), 0 22px 46px -24px rgba(0, 0, 0, .86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   opacity: 0;
-  filter: blur(8px) brightness(1);
   transform-origin: calc(50% - var(--dir) * 50%) 50%;
   transform: perspective(1100px) translate3d(calc(var(--dir) * 70px), 18px, 0) rotateY(calc(var(--dir) * 38deg)) scale(.9);
-  transition: opacity .9s var(--ease), transform 1.15s cubic-bezier(.2, .9, .25, 1.08), filter .8s var(--ease), border-color .5s, box-shadow .5s;
+  transition: opacity .9s var(--ease), transform 1.15s cubic-bezier(.2, .9, .25, 1.08), border-color .5s, box-shadow .5s;
 }
 
 .pv-tl-card::before {
@@ -8215,7 +8216,6 @@ body.pv-in-void .pv-progress i {
   pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 220, 160, 0), rgba(255, 180, 90, .14) 45%, rgba(255, 140, 60, 0) 96%);
   clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
-  filter: blur(10px);
   --podium-p: inherit;
   opacity: calc(min(1, var(--podium-p, 0) * 5));
   animation: pv-beam 5s ease-in-out infinite alternate;

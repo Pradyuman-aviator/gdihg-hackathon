@@ -74,11 +74,11 @@ export function initPageView() {
     startRunner();
   };
   const cancelQuiet = whenQuiet(start, { after: introEnd });
-  // Observe every station, including the one just below the fold after the hero intro.
+  // Observe stations beyond Hero, triggering runner start once scrolled deep past hero.
   const nearStage = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
-    const delay = scrollY === 0 ? Math.max(0, introEnd - performance.now()) : 0;
-    setTimeout(start, delay);
+    if (scrollY === 0) setTimeout(start, Math.max(0, introEnd - performance.now()));
+    else whenQuiet(start, { after: introEnd, quiet: 180 });
   }, { rootMargin: '64px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
 }
