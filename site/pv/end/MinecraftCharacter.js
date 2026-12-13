@@ -179,11 +179,10 @@ export function createMinecraftCharacter(skinUrl = 'assets/me.png', { clipPlane 
       const eased = fallT * fallT * 0.45 + fallT * 0.55; // accelerating gravity pull into vortex
       applyFallPose(time, fallT);
 
-      // Descend from y = 2.15 (matching mascot.js crater handoff) straight through portal surface (y = 0.73) down to -1.75.
-      group.position.set(0, 2.15 - eased * 3.9, 0.12 * (1 - fallT));
+      // Descend straight into the portal at a constant physical scale (no size shrink mid-fall).
+      group.position.set(0, 1.88 - eased * 3.58, 0.12);
       group.rotation.y = Math.sin(time * 1.4) * 0.14 + fallT * 0.55;
-      const pullScale = 1.52 * (1 - eased * 0.42);
-      av.root.scale.setScalar(pullScale);
+      av.root.scale.setScalar(1.52);
       litMat.emissiveIntensity = 0.22 + fallT * 0.55 + 0.1 * Math.sin(time * 4.0);
     },
     dispose() {

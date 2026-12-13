@@ -248,7 +248,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   function anchor(s, out) {
     const r = s.rect;
     toWorld(r.left + r.width / 2, r.bottom, out);
-    return Math.max(0.6, (r.height * (s.mode === 'crater' ? 1.25 : s.scale)) / ppu);
+    return Math.max(0.6, (r.height * (s.mode === 'crater' ? 0.72 : s.scale)) / ppu);
   }
   // Where the runner is for a slot at `local` (0–1) through its hold. Travels
   // start at the previous slot's local = 1 and end at the next one's local = 0,
@@ -569,7 +569,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     // Crater & End Portal visuals are now rendered by Three.js EndDimensionScene.
     const cs = slots.find(s => s.name === 'crater');
     if (cs) {
-      toWorld(cs.rect.left + cs.rect.width / 2, cs.rect.top + cs.rect.height * 0.55, crater.position);
+      toWorld(cs.rect.left + cs.rect.width / 2, cs.rect.top + cs.rect.height * 0.36, crater.position);
       crater.visible = false;
     }
 

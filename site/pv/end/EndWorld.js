@@ -67,7 +67,7 @@ export function createEndWorld(canvas, {
     skinBitmap,
     onSkin: () => { needsStaticFrame = true; },
   });
-  character.group.position.set(0, 2.15, 0.12);
+  character.group.position.set(0, 1.88, 0.12);
   scene.add(character.group);
 
   // Left & Right Stepped Floating Islands with Chorus plants (separated cleanly from obsidian pillars).
