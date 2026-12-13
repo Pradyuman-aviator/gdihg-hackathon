@@ -24,7 +24,7 @@ function widthOf(el) {
   return () => w;
 }
 
-export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false };
+export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false, portalHanded: false };
 
 // ---------- Bar, menu, progress, in-page links ----------
 function bar(root) {
@@ -762,7 +762,7 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const sec = $('.pv-void', root);
   if (!sec) return;
   const over = $('.pv-void-over', sec);
-  let endScene = null, want = false, shown = false, pendingP = 0;
+  let endScene = null, want = false, shown = false, pendingP = 0, lastActive = null;
 
   // Keep the entire Three.js graph out of the landing page's startup path.
   // The scene starts at the first pause in scrolling once the footer is
@@ -780,6 +780,15 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
       endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: () => { signals.endReady = true; } });
       if (endScene) {
         endScene.setProgress(pendingP);
+        const active = signals.portalHanded || reduced;
+        lastActive = active;
+        endScene.setPortalActive(active);
+        signals.setPortalActive = a => {
+          const next = Boolean(a) || reduced;
+          if (next === lastActive) return;
+          lastActive = next;
+          endScene.setPortalActive(next);
+        };
         (window.__pv ??= {}).endScene = endScene;
       } else {
         signals.endReady = true;
@@ -797,6 +806,11 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   close.observe(sec);
 
   const syncShow = () => {
+    const active = signals.portalHanded || reduced;
+    if (active !== lastActive && endScene) {
+      lastActive = active;
+      endScene.setPortalActive(active);
+    }
     const show = want && (reduced || !signals.runnerIn);
     if (show !== shown) { shown = show; over?.classList.toggle('is-done', show); }
   };

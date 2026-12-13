@@ -47,6 +47,7 @@ self.onmessage = ({ data: { type, value } }) => {
   if (!world) return;
   if (type === 'resize') world.resize(value[0], value[1]);
   else if (type === 'progress') world.setProgress(value);
+  else if (type === 'portalActive') world.setPortalActive?.(value);
   else if (type === 'pointer') world.setPointer(value[0], value[1]);
   else if (type === 'skin') world.setSkinBitmap?.(value);
   else if (type === 'lite') world.forceLite();

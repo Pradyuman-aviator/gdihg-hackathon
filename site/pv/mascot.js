@@ -247,8 +247,12 @@ export async function initMascot(root, { skin = '' } = {}) {
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   function anchor(s, out) {
     const r = s.rect;
+    if (s.mode === 'crater') {
+      toWorld(r.left + r.width / 2, r.top - r.height * 0.25, out);
+      return Math.max(0.6, (r.height * 0.63) / ppu);
+    }
     toWorld(r.left + r.width / 2, r.bottom, out);
-    return Math.max(0.6, (r.height * (s.mode === 'crater' ? 0.72 : s.scale)) / ppu);
+    return Math.max(0.6, (r.height * s.scale) / ppu);
   }
   // Where the runner is for a slot at `local` (0–1) through its hold. Travels
   // start at the previous slot's local = 1 and end at the next one's local = 0,
@@ -426,11 +430,17 @@ export async function initMascot(root, { skin = '' } = {}) {
     z = S.z;
     h = Math.max(0.3, S.h / ppu);
 
-    // Visibility from where the runner really is (hand off to EndDimensionScene once ready inside #void).
+    // Hand off to EndDimensionScene high above the portal so mascot never overlaps the front portal blocks.
     const sx = S.x, syy = S.y - y, hp = S.h;
     visible = syy > -hp * 0.2 && syy - hp < vh * 1.15 && sx > -hp && sx < vw + hp;
     if (visible) S.entering = false;
-    if ((signals.endReady && ((inCrater && local > 0.04) || signals.voidP > 0.04)) || signals.voidP > 0.45) visible = false;
+    const portalReached = inCrater || (travel === 'jump' && B?.mode === 'crater' && k >= 0.88) || signals.voidP > 0;
+    const handed = portalReached && signals.endReady;
+    if (handed !== signals.portalHanded) {
+      signals.portalHanded = handed;
+      signals.setPortalActive?.(handed);
+    }
+    if (handed || signals.voidP > 0.45) visible = false;
 
     // Facing.
     if (face) yaw = angle(yaw, YAW[face] ?? 0, 1 - Math.exp(-dt * 9));
@@ -569,7 +579,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     // Crater & End Portal visuals are now rendered by Three.js EndDimensionScene.
     const cs = slots.find(s => s.name === 'crater');
     if (cs) {
-      toWorld(cs.rect.left + cs.rect.width / 2, cs.rect.top + cs.rect.height * 0.36, crater.position);
+      toWorld(cs.rect.left + cs.rect.width / 2, cs.rect.top - cs.rect.height * 0.25, crater.position);
       crater.visible = false;
     }
 

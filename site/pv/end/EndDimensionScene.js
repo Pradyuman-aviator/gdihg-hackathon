@@ -30,7 +30,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     return [Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height))];
   };
   const [w, h] = size();
-  const at = { w, h, p: null, visible: false, hidden: document.hidden, lite: false };
+  const at = { w, h, p: null, portalActive: false, visible: false, hidden: document.hidden, lite: false };
   // Absolute URLs: in a worker, relative URLs resolve against worker.js.
   const options = {
     skinUrl: new URL(skinUrl, location.href).href,
@@ -51,6 +51,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     scene = s;
     s.resize(at.w, at.h);
     if (at.p !== null) s.setProgress(at.p);
+    s.setPortalActive(at.portalActive);
     s.setVisible(at.visible);
     s.setHidden(at.hidden);
     if (at.lite) s.forceLite();
@@ -77,6 +78,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     start({
       resize: world.resize,
       setProgress: world.setProgress,
+      setPortalActive: world.setPortalActive,
       setPointer: world.setPointer,
       forceLite: world.forceLite,
       setVisible: v => { visible = v; },
@@ -125,6 +127,7 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
     start({
       resize: (w, h) => send('resize', [w, h]),
       setProgress: p => send('progress', p),
+      setPortalActive: a => send('portalActive', a),
       setPointer: (x, y) => send('pointer', [x, y]),
       forceLite: () => send('lite'),
       setVisible: v => send('visible', v),
@@ -198,6 +201,12 @@ export function initEndDimensionScene(sec, { skinUrl = 'assets/me.png', onReady:
       if (p === at.p) return;
       at.p = p;
       scene?.setProgress(p);
+    },
+    setPortalActive(a) {
+      const next = Boolean(a);
+      if (next === at.portalActive) return;
+      at.portalActive = next;
+      scene?.setPortalActive(next);
     },
     // The last figures the scene reported: frame rate, quality tier, draw calls.
     stats: () => lastStats,
