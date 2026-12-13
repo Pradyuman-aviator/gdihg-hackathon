@@ -94,12 +94,11 @@ function read() {
   };
 }
 
-const head = (n, label, title, sub = '', cls = '', extra = '') => `
+const head = (n, label, title, sub = '', cls = '') => `
   <header class="pv-head ${cls}">
     <p class="pv-kicker" data-r="fade"><span>${pad(n)}</span><i></i><b data-scramble>${esc(label)}</b></p>
     <h2 class="pv-h" data-split>${esc(title)}</h2>
     ${sub ? `<p class="pv-sub" data-r="up">${esc(sub)}</p>` : ''}
-    ${extra}
   </header>`;
 
 const slot = (name, pose, face = 'front', extra = '') =>
@@ -758,7 +757,7 @@ function crewHTML(c) {
       </div>
     </div>
     <div class="pv-wrap pv-crew-inner">
-      ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head', '<p class="pv-crew-hint" data-r="fade"><span aria-hidden="true">⇄</span> Drag or scroll the guild rail</p>')}
+      ${head(5, 'Team', 'The crew', 'Organised by Google Developer Groups on Campus, NIT Hamirpur.', 'pv-crew-head')}
     </div>
     <div class="pv-film">
       ${slot('crew', 'ride', 'right', 'data-travel="fly"')}

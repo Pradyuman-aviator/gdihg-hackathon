@@ -4319,27 +4319,6 @@ body.pv-in-void .pv-progress i {
   text-shadow: 0 2px 8px rgba(0, 0, 0, .92);
 }
 
-.pv-crew-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 18px 0 0;
-  padding: 6px 14px;
-  border-radius: 2px;
-  background: #141720;
-  border: 2px solid #374151;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .08), 0 3px 0 #090b10;
-  font: 500 10.5px/1.2 var(--f-label);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: #cbd5e1;
-}
-
-.pv-crew-hint span {
-  color: #fbbf24;
-  font-size: 13px;
-}
-
 .pv-film {
   position: relative;
   z-index: 2;
