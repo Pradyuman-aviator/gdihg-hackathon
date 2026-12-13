@@ -1230,6 +1230,87 @@ body.pv-in-void .pv-progress i {
   content: none;
 }
 
+/* The artwork's aurora drifts: three soft curtains sit over the baked-in ones
+   and sway, stretch and breathe on long cycles that never line up. They live
+   inside .pv-hero-media so the scroll zoom carries them with the sky. Only
+   transform and opacity animate, so each curtain is painted once and the
+   compositor moves it; the gradients fade to transparent, so no blur is needed. */
+.pv-aurora {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  background:
+    radial-gradient(ellipse 50% 34% at 50% 68%, rgba(104, 236, 182, .56), rgba(46, 196, 160, .26) 46%, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 40%, rgba(122, 96, 228, .2), transparent);
+  opacity: .6;
+}
+
+/* Left curtain, where the artwork's aurora hangs lowest. */
+.pv-aurora-a {
+  left: 15%;
+  top: 0;
+  width: 26%;
+  height: 25%;
+  transform: rotate(14deg);
+}
+
+/* Crown band across the top, mostly teal. */
+.pv-aurora-b {
+  left: 32%;
+  top: -5%;
+  width: 40%;
+  height: 21%;
+  background:
+    radial-gradient(ellipse 50% 36% at 50% 62%, rgba(40, 206, 176, .42), rgba(30, 170, 160, .18) 50%, transparent),
+    radial-gradient(ellipse 50% 50% at 50% 34%, rgba(122, 96, 228, .16), transparent);
+}
+
+/* Right curtain, rising towards the top corner. */
+.pv-aurora-c {
+  left: 64%;
+  top: -4%;
+  width: 40%;
+  height: 21%;
+  transform: rotate(-8deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pv-aurora-a {
+    animation: pv-aurora-a 19s ease-in-out -7s infinite alternate;
+  }
+
+  .pv-aurora-b {
+    animation: pv-aurora-b 27s ease-in-out -16s infinite alternate;
+  }
+
+  .pv-aurora-c {
+    animation: pv-aurora-c 23s ease-in-out -3s infinite alternate;
+  }
+}
+
+/* Slow devices keep the curtains where they are rather than snapping back. */
+html.pv-lite .pv-aurora {
+  animation-play-state: paused;
+}
+
+@keyframes pv-aurora-a {
+  from { transform: translate3d(-5%, 0, 0) rotate(14deg) skewX(-9deg) scale(.94, .86); opacity: .44; }
+  55% { opacity: .86; }
+  to { transform: translate3d(6%, 3%, 0) rotate(12deg) skewX(7deg) scale(1.08, 1.12); opacity: .58; }
+}
+
+@keyframes pv-aurora-b {
+  from { transform: translate3d(-7%, 0, 0) skewX(6deg) scale(1.06, .9); opacity: .74; }
+  to { transform: translate3d(6%, 4%, 0) skewX(-6deg) scale(.94, 1.14); opacity: .38; }
+}
+
+@keyframes pv-aurora-c {
+  from { transform: translate3d(5%, 2%, 0) rotate(-8deg) skewX(8deg) scale(1.04, .88); opacity: .4; }
+  45% { opacity: .82; }
+  to { transform: translate3d(-6%, -2%, 0) rotate(-10deg) skewX(-6deg) scale(.96, 1.12); opacity: .52; }
+}
+
 .pv-hero-inner {
   position: relative;
   width: min(1020px, 100%);
@@ -1587,6 +1668,29 @@ body.pv-in-void .pv-progress i {
     background-image: url("../../assets/hero-mobile.webp");
     background-position: center 40%;
     transform-origin: 50% 40%;
+  }
+
+  /* The portrait sky holds one big swirl: an arc on the left, a band across
+     the top and a tail that curls down towards the spire, above the wordmark. */
+  .pv-aurora-a {
+    left: -8%;
+    top: 4%;
+    width: 60%;
+    height: 21%;
+  }
+
+  .pv-aurora-b {
+    left: 12%;
+    top: -2%;
+    width: 92%;
+    height: 15%;
+  }
+
+  .pv-aurora-c {
+    left: 34%;
+    top: 9%;
+    width: 52%;
+    height: 18%;
   }
 }
 
@@ -5901,6 +6005,7 @@ body.pv-in-void .pv-progress i {
 /* Off-screen sections pause their looping decorations cleanly without broad descendant layout/layer churn. */
 .pv-off .pv-wordmark::before,
 .pv-off .pv-wordmark-glint i,
+.pv-off .pv-aurora,
 .pv-off .pv-cue i,
 .pv-off .pv-logo-mark,
 .pv-off .pv-streak,
