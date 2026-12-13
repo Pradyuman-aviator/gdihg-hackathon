@@ -48,6 +48,7 @@ self.onmessage = ({ data: { type, value } }) => {
   if (type === 'resize') world.resize(value[0], value[1]);
   else if (type === 'progress') world.setProgress(value);
   else if (type === 'pointer') world.setPointer(value[0], value[1]);
+  else if (type === 'skin') world.setSkinBitmap?.(value);
   else if (type === 'lite') world.forceLite();
   else if (type === 'visible') { visible = value; wake(); }
   else if (type === 'hidden') { hidden = value; wake(); }

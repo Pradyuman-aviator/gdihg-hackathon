@@ -24,7 +24,7 @@ function widthOf(el) {
   return () => w;
 }
 
-export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false };
+export const signals = { tlSide: 0, railV: 0, voidP: 0, awardsP: 0, questP: 0, shake: 0, runnerIn: false, endReady: false };
 
 // ---------- Bar, menu, progress, in-page links ----------
 function bar(root) {
@@ -62,18 +62,40 @@ function bar(root) {
   measureLinks();
   addEventListener('resize', measureLinks);
   document.fonts?.ready.then(measureLinks);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureLinks).observe(nav);
 
   const moveInk = a => {
     if (!a) { ink.style.opacity = '0'; return; }
     const box = linkBoxes.get(a) || { left: a.offsetLeft, width: a.offsetWidth };
+    const pad = Math.min(8, box.width * 0.16);
     ink.style.opacity = '1';
-    ink.style.transform = `translateX(${box.left}px) scaleX(${box.width / 100})`;
+    ink.style.transform = `translateX(${(box.left + pad * 0.5).toFixed(1)}px) scaleX(${(Math.max(12, box.width - pad) / 100).toFixed(4)})`;
   };
-  let current = null;
+  let current = null, activeSect = 'top', inContact = false, inVoid = false;
+  const BIOMES = {
+    top: 'snow',
+    about: 'snow',
+    timeline: 'aurora',
+    partners: 'gold',
+    awards: 'vault',
+    crew: 'iron',
+    past: 'amethyst',
+    legacy: 'moss',
+    quests: 'forge',
+    numbers: 'forge',
+    contact: 'nether',
+    void: 'end',
+  };
+  const syncBiome = () => {
+    const biome = inVoid ? 'end' : inContact ? 'nether' : (BIOMES[activeSect] || 'snow');
+    if (el.dataset.biome !== biome) el.dataset.biome = biome;
+  };
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const id = e.target.id;
+      activeSect = id;
+      syncBiome();
       const key = links.has(id) ? id : id === 'numbers' ? 'quests' : id === 'legacy' ? 'past' : id === 'void' ? 'contact' : null;
       const a = key ? links.get(key) : null;
       if (a === current) continue;
@@ -88,21 +110,16 @@ function bar(root) {
   const contactEl = $('#contact', root);
   const voidEl = $('#void', root);
   if (contactEl || voidEl) {
-    let inContact = false, inVoid = false;
-    const syncBarTheme = () => {
-      document.body.classList.toggle('pv-in-void', inVoid);
-      document.body.classList.toggle('pv-in-contact', inContact && !inVoid);
-    };
     if (contactEl) {
       new IntersectionObserver(([e]) => {
         inContact = Boolean(e?.isIntersecting);
-        syncBarTheme();
+        syncBiome();
       }, { rootMargin: '-14% 0px -58% 0px' }).observe(contactEl);
     }
     if (voidEl) {
       new IntersectionObserver(([e]) => {
         inVoid = Boolean(e?.isIntersecting);
-        syncBarTheme();
+        syncBiome();
       }, { rootMargin: '-24% 0px -48% 0px' }).observe(voidEl);
     }
   }
@@ -760,12 +777,15 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     near.disconnect(); close.disconnect();
     try {
       const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
-      endScene = initEndDimensionScene(sec, { skinUrl: skin });
+      endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: () => { signals.endReady = true; } });
       if (endScene) {
         endScene.setProgress(pendingP);
         (window.__pv ??= {}).endScene = endScene;
+      } else {
+        signals.endReady = true;
       }
     } catch (err) {
+      signals.endReady = true;
       console.warn('End Dimension unavailable:', err);
     }
   };

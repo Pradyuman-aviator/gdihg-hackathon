@@ -25,7 +25,7 @@ import { createAdaptiveQualityManager } from './AdaptiveQualityManager.js';
 // called once the first frame is drawn, `onStats(stats)` every 0.75 s while
 // frames are drawn. Throws if WebGL is unavailable.
 export function createEndWorld(canvas, {
-  skinUrl = 'assets/me.png', nebulaUrl = 'assets/end-nebula-bg.jpg', width = 1, height = 1, dpr = 1, reduced = false,
+  skinUrl = 'assets/me.png', skinBitmap = null, nebulaUrl = 'assets/end-nebula-bg.jpg', width = 1, height = 1, dpr = 1, reduced = false,
   idle = () => new Promise(resolve => setTimeout(resolve, 0)), onReady, onStats,
 } = {}) {
   const renderer = new THREE.WebGLRenderer({
@@ -61,8 +61,13 @@ export function createEndWorld(canvas, {
 
   const portalClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.73);
   // With reduced motion only a change draws a frame; the skin arriving is one.
-  const character = createMinecraftCharacter(skinUrl, { clipPlane: portalClipPlane, onSkin: () => { needsStaticFrame = true; } });
-  character.group.position.set(0, 3.25, 0.12);
+  let needsStaticFrame = true;
+  const character = createMinecraftCharacter(skinUrl, {
+    clipPlane: portalClipPlane,
+    skinBitmap,
+    onSkin: () => { needsStaticFrame = true; },
+  });
+  character.group.position.set(0, 2.15, 0.12);
   scene.add(character.group);
 
   // Left & Right Stepped Floating Islands with Chorus plants (separated cleanly from obsidian pillars).
@@ -195,7 +200,7 @@ export function createEndWorld(canvas, {
 
   // Pointer & scroll progress state (zero per-frame heap allocations).
   let targetMouseX = 0, targetMouseY = 0, curMouseX = 0, curMouseY = 0;
-  let scrollP = 0.5, simTime = 0, needsStaticFrame = true;
+  let scrollP = 0.5, simTime = 0;
 
   const resize = (w, h) => {
     curW = Math.max(1, Math.round(w));
@@ -306,6 +311,8 @@ export function createEndWorld(canvas, {
     } catch (err) {
       console.warn('End Dimension shader warm-up:', err);
     }
+    // Wait until the configured character skin is uploaded before compiling/revealing frame 0.
+    await Promise.race([character.ready, new Promise(resolve => setTimeout(resolve, 2500))]);
     // Lite mode can switch bloom off meanwhile; the quality tier is the truth.
     await idle();
     post.setEnabled(!qualityMgr.getCurrent().bloom);
@@ -325,6 +332,7 @@ export function createEndWorld(canvas, {
       scrollP = Math.max(0, Math.min(1, p));
       if (reduced) needsStaticFrame = true;
     },
+    setSkinBitmap: character.setSkinBitmap,
     // Pointer position across the viewport, -1 to 1 on each axis.
     setPointer(x, y) {
       if (isMobile || reduced) return;
