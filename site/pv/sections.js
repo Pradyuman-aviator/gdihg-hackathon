@@ -247,11 +247,15 @@ function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
   initAwardsFx(sec);
-  if (!reduced) {
-    track(sec, p => sec.style.setProperty('--awards-p', p.toFixed(4)), { viewport: true });
+  // Scroll progress goes on the elements that use it. Set on the section or
+  // the stage, an inherited custom property restyled all of their ~560
+  // elements on every frame of the scroll.
+  const media = $('.pv-awards-media', sec);
+  if (!reduced && media) {
+    track(sec, p => media.style.setProperty('--awards-p', p.toFixed(4)), { viewport: true });
   }
-  const stage = $('.pv-stage', sec);
   const pin = $('.pv-awards-pin', sec);
+  const hint = $('.pv-awards-hint', sec), floaters = $('.pv-floaters', sec), podium = $('.pv-podium', sec);
   const p1 = $('.pv-prize.p1', sec), p2 = $('.pv-prize.p2', sec), p3 = $('.pv-prize.p3', sec);
   // Reveal in countdown order as the visitor scrolls: 3rd -> 2nd -> 1st Champion.
   const order = [p3, p2, p1].filter(Boolean);
@@ -279,7 +283,11 @@ function awards(root) {
 
   track(pin, p => {
     signals.awardsP = p;
-    stage.style.setProperty('--p', p.toFixed(4));
+    const v = p.toFixed(4);
+    hint?.style.setProperty('--p', v);
+    floaters?.style.setProperty('--p', v);
+    // Registered without inheritance in pv.css: the prize cards inside keep their style.
+    podium?.style.setProperty('--podium-p', v);
     let revealed = 0;
     order.forEach((c, i) => {
       const on = p > thresholds[i] || reduced;
@@ -339,10 +347,8 @@ function awards(root) {
   // Loot chest: viewport scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
   const lootZone = $('.pv-loot-zone', sec);
   if (lootZone) {
-    track(lootZone, p => {
-      lootZone.style.setProperty('--chest-p', p.toFixed(3));
-    }, { viewport: true });
     const chestBtn = $('.pv-chest-btn', lootZone);
+    if (chestBtn) track(lootZone, p => chestBtn.style.setProperty('--chest-p', p.toFixed(3)), { viewport: true });
     const chestPanel = $('#pvChestPanel', lootZone);
     const sparksBox = $('.pv-chest-sparks', lootZone);
     const slotBtns = $$('.pv-slot-btn', lootZone);
@@ -638,8 +644,13 @@ function contact(root) {
   const sec = $('.pv-contact', root);
   if (sec) {
     initContactFx(sec);
-    if (!reduced) {
-      track(sec, p => sec.style.setProperty('--contact-p', p.toFixed(4)), { viewport: true });
+    // On the two backdrop layers that use it, not the section (see awards()).
+    const layers = $$('.pv-contact-media, .pv-contact-portal-glow', sec);
+    if (!reduced && layers.length) {
+      track(sec, p => {
+        const v = p.toFixed(4);
+        for (const el of layers) el.style.setProperty('--contact-p', v);
+      }, { viewport: true });
     }
   }
   const tabs = $$('.pv-tabs [role=tab]', root), ink = $('.pv-tabs-ink', root);
