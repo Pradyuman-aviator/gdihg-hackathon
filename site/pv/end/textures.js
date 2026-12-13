@@ -1,6 +1,6 @@
 // Procedural crisp 16x16 Minecraft-faithful pixel textures & shared 4x4 block atlas
 // for the End Dimension scene. Uses NearestFilter to preserve authentic voxel edges.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -14,10 +14,14 @@ function clampByte(n) {
   return Math.max(0, Math.min(255, n | 0));
 }
 
+// A 2D canvas, on the page or in the worker that draws the scene.
+export function makeCanvas(w, h) {
+  if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(w, h);
+  return Object.assign(document.createElement('canvas'), { width: w, height: h });
+}
+
 function makePixelCanvas(w, h, drawFn) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  const canvas = makeCanvas(w, h);
   const ctx = canvas.getContext('2d');
   drawFn(ctx, w, h);
   return canvas;

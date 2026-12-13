@@ -1,6 +1,6 @@
 // Lightweight half-resolution selective Emissive Bloom pass using core Three.js
 // WebGLRenderTargets + separable Gaussian blur shaders + ACES Filmic composite.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import {
   screenQuadVertex,
   brightExtractFragment,

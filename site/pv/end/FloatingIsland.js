@@ -1,6 +1,6 @@
 // Procedural stepped End Stone floating islands built via exposed-face culled
 // voxel meshing with baked vertex AO and branching Chorus plants.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { VoxelGrid, buildVoxelGeometry } from './voxelMesher.js';
 
 function pseudoNoise(x, z, seed) {

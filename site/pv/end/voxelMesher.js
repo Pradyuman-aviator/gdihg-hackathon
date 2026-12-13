@@ -1,7 +1,7 @@
 // Exposed-face culled voxel geometry builder with 4-neighbor baked ambient
 // occlusion and atlas tile UV mapping. Merges an entire terrain/building into
 // one draw-call BufferGeometry instead of creating one Mesh per block.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { ATLAS_TILES } from './textures.js';
 
 // Six unit-cube faces (+X, -X, +Y, -Y, +Z, -Z) with corner offsets, face normal,

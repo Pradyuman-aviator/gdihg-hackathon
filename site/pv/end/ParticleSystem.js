@@ -1,6 +1,6 @@
 // GPU Points particle systems: subtle distant End starfield and rising violet
 // End Portal magic motes & ambient floating End dust.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { pointsVertexShader, pointsFragmentShader } from './shaders/particles.glsl.js';
 
 function createPointsPool(count, { squareMask = 0, twinkleSpeed = 2.0, blending = THREE.AdditiveBlending } = {}) {

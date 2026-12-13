@@ -1,7 +1,7 @@
 // Multi-tower Minecraft End City fortress on a floating End Stone island,
 // built with exposed-face culled voxel geometry, Purpur blocks/pillars, stained
 // windows, End Rods, stair bridges, and animated peeking 3D Shulkers.
-import * as THREE from 'three';
+import * as THREE from './three.js';
 import { VoxelGrid, buildVoxelGeometry } from './voxelMesher.js';
 
 function createShulker({ position = [0, 0, 0], scale = 0.56, phase = 0 } = {}) {
