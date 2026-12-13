@@ -737,35 +737,44 @@
         <main class="pv-main" id="pvMain">
           <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
             <div class="pv-hero-bg" aria-hidden="true">
-              <div class="pv-hero-media"></div>
+              <div class="pv-hero-media"><div class="pv-sky-art"><div class="pv-sky-aurora"><i></i><i></i><i></i><i></i><i></i></div></div><div class="pv-hero-art"><i class="pv-hero-cape"></i><i class="pv-hero-glow"></i><i class="pv-hero-glint"></i><i class="pv-hero-dragon"><i></i><i></i></i></div></div>
               <div class="pv-hero-shade"></div>
             </div>
             <div class="pv-hero-inner">
               <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble></span></p>
               <h1 class="pv-wordmark pv-intro" id="pvTitle">
                 <span class="sr">PeakHacks</span>
-                <img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1200" height="400"
-                  decoding="async" fetchpriority="high" onload="this.parentElement.classList.add('has-art')">
-                <!-- The nine stone faces follow the original artwork, including the counters in P and A. -->
-                <svg class="pv-letters" viewBox="0 0 1480 493" aria-hidden="true" fill-rule="evenodd">
-                  <defs>
-                    <linearGradient id="pvStone" x2="0" y2="1">
-                      <stop stop-color="#f9fcff"/>
-                      <stop offset=".12" stop-color="#d7d2d4"/>
-                      <stop offset=".7" stop-color="#c8b9ba"/>
-                      <stop offset="1" stop-color="#90a3b5"/>
-                    </linearGradient>
-                  </defs>
-                  <path d="M99 336 149 189H267L251 269H228L224 282H169L152 336ZM176 249H211L220 210H186Z"/>
-                  <path d="M275 336 265 309 290 211 310 199 393 194 390 225H327L322 250H374L369 277H314L309 302H372L367 336Z"/>
-                  <path d="M388 338 421 226H432L439 193H510L519 338H473L475 294H442L434 338ZM450 272H476L472 225H462Z"/>
-                  <path d="M537 338 552 190H596L593 236H608V221H620V208H631V190H656L653 236H640V251H625V266H639V282H655V303H671V338H625V318H613V298H602V281H587L585 338Z"/>
-                  <path d="M695 339 698 185H742V245H776V187H817L821 336H777V278H742V339Z"/>
-                  <path d="M838 339 859 199H935L973 339H926L920 298H886V339ZM888 274H915L905 226H893Z"/>
-                  <path d="M995 339 980 219 1001 205H1079L1084 230H1024L1036 307H1101L1106 339Z"/>
-                  <path d="M1132 341 1109 202H1151L1160 248H1173V233H1184V218H1194L1191 204H1227L1234 228H1221V246H1206V259H1193V275H1218L1223 293H1238L1243 310H1256L1266 342H1221L1214 325H1202L1197 307H1182L1177 289H1166L1178 341Z"/>
-                  <path d="M1290 342 1280 310H1347L1339 283H1302L1299 268H1266L1249 209H1269L1265 196H1353L1360 225H1299L1306 251H1357L1362 268H1380L1397 342Z"/>
-                </svg>
+                <!-- site/pv/logo.js: .pv-float levitates, .pv-tilt leans towards the pointer, .pv-island holds the art. -->
+                <span class="pv-float" aria-hidden="true"><span class="pv-tilt"><span class="pv-island">
+                  <!-- The nine stone faces follow the original artwork, including the counters in P and A.
+                       They paint the lettering until the artwork arrives, then the sockets under lifted letters. -->
+                  <svg class="pv-letters" viewBox="0 0 1480 493" fill-rule="evenodd">
+                    <defs>
+                      <linearGradient id="pvStone" x2="0" y2="1">
+                        <stop stop-color="#f9fcff"/>
+                        <stop offset=".12" stop-color="#d7d2d4"/>
+                        <stop offset=".7" stop-color="#c8b9ba"/>
+                        <stop offset="1" stop-color="#90a3b5"/>
+                      </linearGradient>
+                      <linearGradient id="pvSocket" x2="0" y2="1">
+                        <stop stop-color="#121c27"/>
+                        <stop offset=".62" stop-color="#14303b"/>
+                        <stop offset="1" stop-color="#2bc4d6"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M99 336 149 189H267L251 269H228L224 282H169L152 336ZM176 249H211L220 210H186Z"/>
+                    <path d="M275 336 265 309 290 211 310 199 393 194 390 225H327L322 250H374L369 277H314L309 302H372L367 336Z"/>
+                    <path d="M388 338 421 226H432L439 193H510L519 338H473L475 294H442L434 338ZM450 272H476L472 225H462Z"/>
+                    <path d="M537 338 552 190H596L593 236H608V221H620V208H631V190H656L653 236H640V251H625V266H639V282H655V303H671V338H625V318H613V298H602V281H587L585 338Z"/>
+                    <path d="M695 339 698 185H742V245H776V187H817L821 336H777V278H742V339Z"/>
+                    <path d="M838 339 859 199H935L973 339H926L920 298H886V339ZM888 274H915L905 226H893Z"/>
+                    <path d="M995 339 980 219 1001 205H1079L1084 230H1024L1036 307H1101L1106 339Z"/>
+                    <path d="M1132 341 1109 202H1151L1160 248H1173V233H1184V218H1194L1191 204H1227L1234 228H1221V246H1206V259H1193V275H1218L1223 293H1238L1243 310H1256L1266 342H1221L1214 325H1202L1197 307H1182L1177 289H1166L1178 341Z"/>
+                    <path d="M1290 342 1280 310H1347L1339 283H1302L1299 268H1266L1249 209H1269L1265 196H1353L1360 225H1299L1306 251H1357L1362 268H1380L1397 342Z"/>
+                  </svg>
+                  <span class="pv-base"><img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1200" height="400"
+                    decoding="async" fetchpriority="high" onload="this.closest('h1').classList.add('has-art')"></span>
+                </span></span></span>
               </h1>
               <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts"></div>
               <div class="pv-hero-cta pv-intro">
@@ -789,7 +798,7 @@
         document.getElementById('appShift').prepend(landing);
         // Let the blocking stylesheets finish before sharing bandwidth with page modules.
         for (const href of ['site/page.js', 'site/pv/build.js', 'site/pv/data.js', 'site/pv/fx.js',
-          'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/sections.js', 'site/pv/embers.js', 'engine/config.js',
+          'site/pv/scroll.js', 'site/pv/hero.js', 'site/pv/logo.js', 'site/pv/sections.js', 'site/pv/embers.js', 'engine/config.js',
           'home.config.js', 'site/register.js', 'site/achievement.js', 'site/pv/contact-fx.js']) {
           document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
         }

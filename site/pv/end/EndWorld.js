@@ -60,10 +60,12 @@ export function createEndWorld(canvas, {
   scene.add(portal.group);
 
   const portalClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.73);
+  // With reduced motion only a change draws a frame; the skin arriving is one.
+  let needsStaticFrame = true;
   const character = createMinecraftCharacter(skinUrl, {
     clipPlane: portalClipPlane,
     skinBitmap,
-    onSkin: () => { if (reduced) needsStaticFrame = true; },
+    onSkin: () => { needsStaticFrame = true; },
   });
   character.group.position.set(0, 2.15, 0.12);
   scene.add(character.group);
@@ -198,7 +200,7 @@ export function createEndWorld(canvas, {
 
   // Pointer & scroll progress state (zero per-frame heap allocations).
   let targetMouseX = 0, targetMouseY = 0, curMouseX = 0, curMouseY = 0;
-  let scrollP = 0.5, simTime = 0, needsStaticFrame = true;
+  let scrollP = 0.5, simTime = 0;
 
   const resize = (w, h) => {
     curW = Math.max(1, Math.round(w));
