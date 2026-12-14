@@ -7,6 +7,7 @@ import { ALIASES } from './data.js';
 import { initAwardsFx } from './awards-fx.js';
 import { initCrewFx } from './crew-fx.js';
 import { initContactFx } from './contact-fx.js';
+import { initCherryPetals } from './CherryPetals.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -76,7 +77,7 @@ function bar(root) {
     top: 'snow',
     about: 'snow',
     timeline: 'aurora',
-    partners: 'gold',
+    partners: 'cherry',
     awards: 'vault',
     crew: 'iron',
     past: 'amethyst',
@@ -831,8 +832,19 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   });
 }
 
-// ---------- Sponsors: once a logo has settled, hand its transform back to the tilt ----------
+// ---------- Sponsors: cherry grove backdrop, falling petals & ticker ----------
 function partners(root) {
+  const sec = $('.pv-partners', root);
+  if (sec) {
+    initCherryPetals(sec);
+    const layers = $$('.pv-partners-media, .pv-partners-cherry-glow', sec);
+    if (!reduced && layers.length) {
+      track(sec, p => {
+        const v = p.toFixed(4);
+        for (const el of layers) el.style.setProperty('--partners-p', v);
+      }, { viewport: true });
+    }
+  }
   for (const logo of $$('.pv-logo, .pv-logo-join', root)) {
     logo.addEventListener('animationend', e => {
       if (e.animationName !== 'pv-settle') return;

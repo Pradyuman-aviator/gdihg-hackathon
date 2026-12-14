@@ -212,6 +212,15 @@ function partnersHTML(c) {
     .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
+    <div class="pv-partners-bg" aria-hidden="true">
+      <div class="pv-partners-media">
+        <img class="pv-partners-img" src="assets/cherry-grove.webp" alt="" decoding="async" fetchpriority="low">
+      </div>
+      <div class="pv-partners-cherry-glow"></div>
+      <div class="pv-partners-sunset-glow"></div>
+      <div class="pv-partners-shade"></div>
+    </div>
+    <canvas class="pv-cherry-petals" aria-hidden="true"></canvas>
     <div class="pv-wrap pv-partners-grid">
       <div class="pv-partners-main">
         ${head(3, 'Sponsors', 'Powered by', 'The partners who keep the torches lit.')}
