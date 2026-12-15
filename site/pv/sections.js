@@ -832,6 +832,15 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   });
 }
 
+// ---------- Community: scroll progress drives the village backdrop's parallax ----------
+function legacy(root) {
+  const sec = $('.pv-legacy', root);
+  const media = sec && $('.pv-legacy-media', sec);
+  if (sec && media && !reduced) {
+    track(sec, p => media.style.setProperty('--legacy-p', p.toFixed(4)), { viewport: true });
+  }
+}
+
 // ---------- Sponsors: cherry grove backdrop, falling petals & ticker ----------
 function partners(root) {
   const sec = $('.pv-partners', root);
@@ -932,5 +941,5 @@ function pauseOffscreen(root) {
 
 export function initSections(root, opts = {}) {
   pauseOffscreen(root);
-  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); marquees(root); quests(root); contact(root); voidFooter(root, opts); drift(root);
+  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root); voidFooter(root, opts); drift(root);
 }

@@ -457,3 +457,21 @@ body:not(.pv-on) .signup :is(input, select, textarea):focus { outline: none; box
   .signup .team-comp .tc-cards { flex-wrap: wrap; }
   .signup .team-comp .tc-card { flex: 0 0 calc(50% - 7px); }
 }
+
+/* ---- Sponsors station: Devfolio plate + tier-coloured medal icons, matching the pv tier palette ---- */
+.devfolio-tile {
+  width: 112px; display: flex; align-items: center; justify-content: center;
+  padding: 10px 12px; background: #1b2432; border: 1px solid rgba(147, 197, 253, .22);
+  border-radius: 8px; flex: none;
+}
+.devfolio-tile img { width: 96px; height: auto; display: block; }
+.tier-icon {
+  width: 64px; height: 64px; border-radius: 14px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.tier-icon svg { width: 26px; height: 26px; }
+.tier-icon[data-tier="title"] { background: linear-gradient(135deg, #c79f73, #e8461a); color: #1b0f08; }
+.tier-icon[data-tier="diamond"] { background: linear-gradient(135deg, #7fe3f0, #2aa9c2); color: #07262b; }
+.tier-icon[data-tier="gold"] { background: linear-gradient(135deg, #d6bd86, #d98b1c); color: #2a1a04; }
+.tier-icon[data-tier="silver"] { background: linear-gradient(135deg, #d7dde5, #8a95a3); color: #1c232b; }

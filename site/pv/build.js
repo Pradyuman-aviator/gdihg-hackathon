@@ -255,19 +255,19 @@ function partnersHTML(c) {
 
           <div class="pv-hall-tiers">
             <div class="pv-tier-pill" data-tier="title">
-              <span class="pv-tier-icon">⚔️</span>
+              <span class="pv-tier-icon pv-medal">${GEM}</span>
               <div><b>Title Partner</b><small>Main Stage &amp; Keynote</small></div>
             </div>
             <div class="pv-tier-pill" data-tier="diamond">
-              <span class="pv-tier-icon">💎</span>
+              <span class="pv-tier-icon pv-medal">${GEM}</span>
               <div><b>Diamond Partner</b><small>Track Bounties &amp; APIs</small></div>
             </div>
             <div class="pv-tier-pill" data-tier="gold">
-              <span class="pv-tier-icon">🪙</span>
+              <span class="pv-tier-icon pv-medal">${GEM}</span>
               <div><b>Gold Partner</b><small>Workshops &amp; Mentorship</small></div>
             </div>
             <div class="pv-tier-pill" data-tier="silver">
-              <span class="pv-tier-icon">🛡️</span>
+              <span class="pv-tier-icon pv-medal">${GEM}</span>
               <div><b>Silver Partner</b><small>Developer Tooling &amp; Swag</small></div>
             </div>
           </div>
@@ -277,9 +277,9 @@ function partnersHTML(c) {
               <b>Want to partner with PeakHacks?</b>
               <p>Put your platform and tools in front of 300+ handpicked student builders.</p>
             </div>
-            <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact" data-msg>
+            <button type="button" class="pv-btn pv-btn-fire" data-open-sponsor-modal aria-haspopup="dialog" aria-controls="pvSponsorModal">
               <span>Become a partner</span><b aria-hidden="true">→</b>
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -1045,6 +1045,25 @@ function legacyHTML() {
   const rowBClone = BACKERS.slice(half).map(n => chip(n, true)).join('');
   return `
   <section class="pv-sec pv-legacy" id="legacy" data-sect="legacy">
+    <div class="pv-legacy-wrap-bg" aria-hidden="true">
+      <div class="pv-legacy-bg">
+        <div class="pv-legacy-media"></div>
+        <div class="pv-legacy-glow"></div>
+        <div class="pv-legacy-fireflies">
+          <i style="--x:16%;--y:60%;--d:6.4s;--sd:-.8s"></i>
+          <i style="--x:27%;--y:74%;--d:7.6s;--sd:-3.1s"></i>
+          <i style="--x:38%;--y:52%;--d:5.8s;--sd:-2.2s"></i>
+          <i style="--x:47%;--y:82%;--d:8.2s;--sd:-5s"></i>
+          <i style="--x:53%;--y:68%;--d:6.9s;--sd:-1.6s"></i>
+          <i style="--x:62%;--y:48%;--d:7.1s;--sd:-4.3s"></i>
+          <i style="--x:71%;--y:77%;--d:6.1s;--sd:-.3s"></i>
+          <i style="--x:82%;--y:58%;--d:8.6s;--sd:-2.8s"></i>
+          <i style="--x:89%;--y:72%;--d:5.4s;--sd:-3.9s"></i>
+          <i style="--x:50%;--y:34%;--d:9.2s;--sd:-1.4s"></i>
+        </div>
+        <div class="pv-legacy-shade"></div>
+      </div>
+    </div>
     <div class="pv-wrap">
       ${head(7, 'Community', 'Our community', 'The chapter over the past year.')}
       <ul class="pv-legacy-stats" data-stagger>
@@ -1463,6 +1482,7 @@ export function build({ mail = '' } = {}) {
   const faq = $('.pv-faq', root);
   for (const d of $$('#faq details')) faq.append(d);
   messageForm($('#pvPanelMsg', root), mail);
+  sponsorModal(root, mail);
   initDevfolioFallback(root);
   return { root, content: c };
 }
@@ -1526,4 +1546,60 @@ function messageForm(panel, email) {
     const body = `${f.get('message')}\n\n${f.get('name')} <${f.get('email')}>`;
     location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+}
+
+// A themed popup for sponsor inquiries, opened from the Sponsors section's
+// "Become a partner" button. Same mailto mechanism as the guestbook message
+// form above — just its own fields and subject line, so organisers can tell
+// sponsor inquiries apart from general messages at a glance.
+function sponsorModal(root, email) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'pv-modal pv-sponsor-modal';
+  dialog.id = 'pvSponsorModal';
+  dialog.setAttribute('aria-labelledby', 'pvSponsorModalTitle');
+  dialog.innerHTML = `
+    <div class="pv-card pv-sponsor-card" data-tilt>
+      <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button class="pv-modal-close" type="button" data-close-modal aria-label="Close">×</button>
+      <p class="pv-kicker"><span>✦</span><i></i><b>Partner with us</b></p>
+      <h3 id="pvSponsorModalTitle">Become a PeakHacks partner</h3>
+      <p class="pv-muted">Tell us about your company and how you'd like to support PeakHacks 2027 — we'll get back to you.</p>
+      ${email ? `
+      <form class="signup pv-msg pv-sponsor-form">
+        <input name="company" maxlength="120" required placeholder="Company / organisation" aria-label="Company or organisation" autocomplete="organization">
+        <input name="email" type="email" maxlength="120" required placeholder="Contact email" aria-label="Contact email" autocomplete="email">
+        <select name="tier" aria-label="Which tier interests you">
+          <option value="">Which tier interests you?</option>
+          <option>Title Partner</option>
+          <option>Diamond Partner</option>
+          <option>Gold Partner</option>
+          <option>Silver Partner</option>
+          <option>Not sure yet</option>
+        </select>
+        <textarea name="message" rows="4" maxlength="1500" required placeholder="How would you like to support PeakHacks?" aria-label="Your message"></textarea>
+        <div class="mailbox-foot"><button class="pv-btn pv-btn-fire" type="submit"><span>Send inquiry</span><b aria-hidden="true">→</b></button></div>
+      </form>` : `<p class="pv-muted">Use the Contact section to reach the organisers.</p>`}
+    </div>`;
+  root.append(dialog);
+
+  const close = () => dialog.close();
+  dialog.querySelector('[data-close-modal]').addEventListener('click', close);
+  // A click that lands on the dialog element itself (not its card) is a click on the backdrop.
+  dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
+
+  const form = dialog.querySelector('form.pv-sponsor-form');
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const company = String(f.get('company') || '').trim();
+    const tier = String(f.get('tier') || '').trim();
+    const subject = `PeakHacks Sponsorship: ${company}`;
+    const body = `${f.get('message')}\n\n${tier ? `Interested in: ${tier}\n` : ''}${company} <${f.get('email')}>`;
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    close();
+  });
+
+  for (const btn of root.querySelectorAll('[data-open-sponsor-modal]')) {
+    btn.addEventListener('click', () => dialog.showModal());
+  }
 }
