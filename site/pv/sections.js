@@ -835,7 +835,21 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     return false;
   });
 
-  track($('.pv-void-pin', sec), (p, raw) => {
+  const voidPin = $('.pv-void-pin', sec);
+  if (voidPin && typeof IntersectionObserver !== 'undefined') {
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && entry.boundingClientRect.top > 0) {
+        signals.voidP = 0;
+        signals.voidRaw = 0;
+        pendingP = 0;
+        want = reduced;
+        endScene?.setProgress(0);
+        syncShow();
+      }
+    }, { rootMargin: '120% 0px' }).observe(voidPin);
+  }
+
+  track(voidPin, (p, raw) => {
     signals.voidP = p;
     signals.voidRaw = raw;
     pendingP = p;

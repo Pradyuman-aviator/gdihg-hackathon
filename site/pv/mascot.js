@@ -490,7 +490,7 @@ export async function initMascot(root, { skin = '' } = {}) {
       signals.portalHanded = handed;
       signals.setPortalActive?.(handed);
     }
-    if (handed || signals.voidP > 0.45) visible = false;
+    if (handed || (nearVoid && signals.voidP > 0.45)) visible = false;
 
     // Facing.
     if (face) yaw = angle(yaw, YAW[face] ?? 0, 1 - Math.exp(-dt * 9));
