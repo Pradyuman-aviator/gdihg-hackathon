@@ -6,20 +6,20 @@ export function createAdaptiveQualityManager({ isMobile = false, dpr = 1, onChan
   const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2)
     || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 
-  let tier = weak || isMobile ? 'medium' : 'high';
+  let tier = weak || isMobile ? 'low' : 'high';
   let sumMs = 0;
   let frames = 0;
   let slowFrames = 0;
   let lastApply = performance.now();
 
   const settingsFor = t => {
-    const nativePr = Math.min(dpr || 1, isMobile ? 1.25 : 1.5);
+    const nativePr = Math.min(dpr || 1, isMobile ? 1 : 1.5);
     if (t === 'low') {
       return {
         tier: 'low',
-        pixelRatio: isMobile ? 0.9 : 1.0,
+        pixelRatio: 1,
         bloom: false,
-        particleRatio: 0.45,
+        particleRatio: isMobile ? 0.4 : 0.45,
       };
     }
     if (t === 'medium') {

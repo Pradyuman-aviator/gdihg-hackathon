@@ -250,7 +250,7 @@ export function initContactFx(sec) {
   const stop = onFrame(dt => {
     if (!visible || document.hidden) return false;
     acc += dt;
-    if (acc < 1 / 30) return true;
+    if (acc < (mobile ? 1 / 24 : 1 / 30)) return true;
     const step = acc;
     acc = 0;
     t += step;

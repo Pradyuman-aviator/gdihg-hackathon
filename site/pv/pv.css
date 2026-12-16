@@ -65,7 +65,11 @@ html.pv-boot body {
   background: #091524;
 }
 
-html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #loading, #world, #hud, #startupNotice, #agentChat) {
+html.pv-boot body:not(.pv-on) :is(#siteBar, #hero, #pages, #world, #hud, #startupNotice, #agentChat) {
+  display: none !important;
+}
+
+html.pv-boot:not(.pv-loading) body:not(.pv-on) #loading {
   display: none !important;
 }
 
@@ -79,8 +83,110 @@ html.pv-lock {
 }
 
 /* The 3D view's layers stay in the DOM but are not part of the page view. */
-body.pv-on :is(#siteBar, #hero, #pages, #siteTags, #siteHint, #world, #loading, #hud, #corner, #minimap, #dock, #panel, #startupNotice) {
+body.pv-on :is(#siteBar, #hero, #pages, #siteTags, #siteHint, #world, #hud, #corner, #minimap, #dock, #panel, #startupNotice) {
   display: none !important;
+}
+
+html:not(.pv-loading) body.pv-on #loading {
+  display: none !important;
+}
+
+/* End-to-end preloader gate for page view: stays above everything until all modules, imagery, fonts, and skins finish loading. */
+html.pv-loading,
+html.pv-loading body {
+  overflow: hidden !important;
+  height: 100dvh;
+}
+
+html.pv-loading #pv {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.pv-loading .pv-intro {
+  animation-play-state: paused !important;
+}
+
+html.pv-loading #loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 70% 48% at 50% 42%, rgba(56, 189, 248, .12), transparent 70%),
+    radial-gradient(ellipse 46% 36% at 50% 62%, rgba(45, 212, 191, .10), transparent 72%),
+    linear-gradient(180deg, #07111e 0%, #091524 55%, #060d18 100%);
+  color: #eef6ff;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+html.pv-loading #loading.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.pv-loading #loading .pv-loading-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+html.pv-loading #loading .pv-loading-brand b {
+  font: 700 clamp(22px, 5vw, 34px)/1 'Pixelify Sans', 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: .12em;
+  color: #ecfeff;
+  text-shadow: 0 3px 0 #102a42, 0 0 24px rgba(56, 189, 248, .35);
+}
+
+html.pv-loading #loading .pv-loading-brand small {
+  font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: .24em;
+  color: #7dd3fc;
+}
+
+html.pv-loading #loading .bar {
+  width: min(320px, 78vw);
+  height: 12px;
+  background: #0d1d30;
+  border: 2px solid #1e3a5f;
+  box-shadow: 0 0 0 2px #040b14, 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+html.pv-loading #loading .bar i {
+  display: block;
+  height: 100%;
+  width: 5%;
+  background: linear-gradient(90deg, #2dd4bf, #38bdf8 65%, #a5f3fc);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .28), 0 0 12px rgba(56, 189, 248, .5);
+  transition: width .18s ease-out;
+}
+
+html.pv-loading #loading .loading-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(320px, 78vw);
+  margin: 0;
+  font: 500 12px/1.3 'JetBrains Mono', ui-monospace, monospace;
+  color: #b6d2e8;
+}
+
+html.pv-loading #loading .loading-pct {
+  color: #5eead4;
+}
+
+html:not(.pv-loading) #loading .pv-loading-brand,
+html:not(.pv-loading) #loading .loading-meta {
+  display: none;
 }
 
 body.pv-on :is(#agentChat, #agentChatPanel) {
@@ -207,6 +313,7 @@ body.pv-on [data-to] {
 }
 
 .pv-about {
+  overflow: hidden;
   --card: rgba(8, 20, 38, .82);
   --line: rgba(96, 165, 250, .24);
   --line2: rgba(103, 232, 249, .42);
@@ -4301,12 +4408,10 @@ html.pv-lite .pv-hero-dragon {
 
   0%,
   100% {
-    transform: scale(1);
     opacity: .72;
   }
 
   50% {
-    transform: scale(1.05);
     opacity: 1;
   }
 }
@@ -6673,6 +6778,7 @@ html.pv-lite .pv-hero-dragon {
 /* Minecraft Powered-Rail Minecart Gallery Track */
 .pv-film-strip {
   position: relative;
+  overflow: hidden;
   padding: 36px 0 32px;
   cursor: grab;
   touch-action: pan-y;
@@ -10371,9 +10477,47 @@ html.pv-lite .pv-boss-souls {
   .pv-btn-ghost,
   .pv-unit,
   .pv-tl-card,
-  .pv-tl-now {
+  .pv-tl-now,
+  .pv-awards-head .pv-kicker,
+  .pv-xp-hud,
+  .pv-contact .pv-nether-card,
+  .pv-faq details {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .pv-awards-media,
+  .pv-crew-media,
+  .pv-partners-media,
+  .pv-contact-media {
+    will-change: auto;
+  }
+
+  /* Avoid horizontal scale overshoot in .pv-partners and multi-pass full-screen alpha masks / SVG filter blurs on mobile GPUs */
+  .pv-partners-media {
+    transform: translate3d(0, calc((var(--partners-p, .5) - .5) * -18px), 0);
+  }
+
+  .pv-film-strip,
+  .pv-crew-wrap-bg,
+  .pv-past.pv-near .pv-past-bg,
+  .pv-awards-wrap-bg,
+  .pv-quests-stage::before {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .pv-bldg-svg,
+  .pv-about .pv-h,
+  .pv-crew-head .pv-h,
+  .pv-past .pv-h,
+  .pv-awards-head .pv-h {
+    filter: none;
+  }
+
+  .pv-past .pv-h,
+  .pv-crew-head .pv-h {
+    text-shadow: 0 3px 0 rgba(16, 10, 32, .85);
   }
 
   .pv-tl-card {
@@ -10619,9 +10763,6 @@ html.pv-lite .pv-boss-souls {
     height: 18vh;
     height: 18svh;
     background: radial-gradient(ellipse 65% 55% at 50% 50%, rgba(7, 15, 28, 0.74) 0%, rgba(7, 15, 28, 0.34) 45%, transparent 85%);
-    -webkit-mask-image: radial-gradient(ellipse 55% 48% at 50% 50%, #000 20%, rgba(0, 0, 0, 0.75) 45%, transparent 92%);
-    mask-image: radial-gradient(ellipse 55% 48% at 50% 50%, #000 20%, rgba(0, 0, 0, 0.75) 45%, transparent 92%);
-    will-change: transform;
   }
 
   .pv-tl-floor {
@@ -10629,8 +10770,6 @@ html.pv-lite .pv-boss-souls {
     width: 100%;
     left: 50%;
     transform: translateX(-50%);
-    -webkit-mask-image: radial-gradient(ellipse 50% 45% at 50% 48%, #000 15%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
-    mask-image: radial-gradient(ellipse 50% 45% at 50% 48%, #000 15%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
   }
 
   .pv-slot-timeline {

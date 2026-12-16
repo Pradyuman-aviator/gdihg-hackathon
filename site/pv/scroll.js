@@ -56,8 +56,13 @@ export function onRead(cb) { reads.add(cb); kick(); return () => reads.delete(cb
 const liteFns = new Set();
 let lite = false;
 export function onLite(cb) { if (lite) cb(); else liteFns.add(cb); }
-const WINDOW = 90, START = performance.now() + 2500;
+const WINDOW = 45;
+let START = performance.now() + 2500;
 const gov = { n: 0, sum: 0, slow: 0 };
+export function resetGovernor(graceMs = 1500) {
+  START = performance.now() + graceMs;
+  gov.n = gov.sum = gov.slow = 0;
+}
 function govern(now, ms) {
   if (lite || now < START) return;
   // Tab switches and paused loops are not slowness.

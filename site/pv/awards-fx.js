@@ -103,7 +103,7 @@ export function initAwardsFx(sec) {
     beamGrad.addColorStop(0, 'rgba(255, 224, 130, 0.12)');
     beamGrad.addColorStop(0.45, 'rgba(110, 231, 183, 0.055)');
     beamGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
-    const target = mobile ? 34 : 60;
+    const target = mobile ? 18 : 54;
     while (particles.length < target) particles.push(spawnParticle({}, true));
     if (particles.length > target) particles.length = target;
   };
@@ -181,7 +181,7 @@ export function initAwardsFx(sec) {
   const stop = onFrame(dt => {
     if (!visible || document.hidden) return false;
     acc += dt;
-    if (acc < 1 / 30) return true;
+    if (acc < (mobile ? 1 / 24 : 1 / 30)) return true;
     const step = acc;
     acc = 0;
     t += step;

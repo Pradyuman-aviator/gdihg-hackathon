@@ -300,25 +300,32 @@ export function createEndWorld(canvas, {
   // one real frame down each path, at idle moments, links that and uploads the
   // textures. onReady() follows; the page keeps the canvas transparent until
   // then, over the nebula backdrop.
-  let ready = false;
+  let ready = false, mobileAcc = 0;
   (async () => {
+    const startBloom = qualityMgr.getCurrent().bloom;
+    post.setEnabled(startBloom);
     try {
-      renderer.setRenderTarget(post.target);
-      await renderer.compileAsync(scene, camera);
+      if (startBloom) {
+        renderer.setRenderTarget(post.target);
+        await renderer.compileAsync(scene, camera);
+      }
       renderer.setRenderTarget(null);
       await renderer.compileAsync(scene, camera);
-      await post.compileAsync();
+      if (startBloom) await post.compileAsync();
     } catch (err) {
       console.warn('End Dimension shader warm-up:', err);
     }
     // Wait until the configured character skin is uploaded before compiling/revealing frame 0.
     await Promise.race([character.ready, new Promise(resolve => setTimeout(resolve, 2500))]);
-    // Lite mode can switch bloom off meanwhile; the quality tier is the truth.
+    // Keep mobile out of HalfFloat bloom render targets completely when low-tier.
     await idle();
-    post.setEnabled(!qualityMgr.getCurrent().bloom);
-    stepAndRender(0);
-    await idle();
-    post.setEnabled(qualityMgr.getCurrent().bloom);
+    const curBloom = qualityMgr.getCurrent().bloom;
+    if (curBloom) {
+      post.setEnabled(false);
+      stepAndRender(0);
+      await idle();
+    }
+    post.setEnabled(curBloom);
     stepAndRender(0);
     ready = true;
     onReady?.();
@@ -350,6 +357,12 @@ export function createEndWorld(canvas, {
     // draw: after start-up, and with reduced motion only after a change.
     frame(dt) {
       if (!ready || (reduced && !needsStaticFrame)) return;
+      if (isMobile && !reduced && !needsStaticFrame) {
+        mobileAcc += dt;
+        if (mobileAcc < 1 / 28) return;
+        dt = Math.min(mobileAcc, 0.05);
+        mobileAcc = 0;
+      }
       needsStaticFrame = false;
       stepAndRender(dt);
       // Still frames are too far apart for the 0.75 s stats timer.

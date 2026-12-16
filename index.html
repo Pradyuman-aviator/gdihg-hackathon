@@ -38,7 +38,7 @@
         history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
       }
       if (!params.has('3d') && location.protocol !== 'file:') {
-        document.documentElement.classList.add('pv-boot');
+        document.documentElement.classList.add('pv-boot', 'pv-loading');
         // The hero poster & title artwork first; page-view modules follow the import map below.
         const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp` });
         poster.setAttribute('fetchpriority', 'high');
@@ -816,8 +816,10 @@
     </div>
 
     <main id="world" aria-label="PeakHacks"></main>
-    <div id="loading">
+    <div id="loading" role="status" aria-live="polite">
+      <div class="pv-loading-brand" aria-hidden="true"><b>PEAKHACKS</b><small>NIT HAMIRPUR</small></div>
       <div class="bar"><i></i></div>
+      <p class="loading-meta"><span class="loading-label">Loading PeakHacks…</span><b class="loading-pct">5%</b></p>
     </div>
 
     <section id="pages">
@@ -1414,13 +1416,21 @@
   </script>
   <script type="module">
     if (document.documentElement.classList.contains('pv-boot')) {
-      document.getElementById('loading')?.remove();
+      const loader = document.getElementById('loading');
+      const barFill = loader?.querySelector('.bar i');
+      const pctEl = loader?.querySelector('.loading-pct');
+      const lblEl = loader?.querySelector('.loading-label');
+      if (barFill) barFill.style.width = '10%';
+      if (pctEl) pctEl.textContent = '10%';
+      if (lblEl) lblEl.textContent = 'Loading modules…';
       try {
         const { initPageView } = await import('./site/page.js');
-        initPageView();
+        await initPageView();
       } catch (err) {
         // Keep the hero links and expose the original cards if a module fails.
         console.error('Page view:', err);
+        document.documentElement.classList.remove('pv-loading');
+        loader?.remove();
         document.body.classList.add('pv-fallback');
         document.querySelector('.pv-cue').href = '#welcome';
         const apply = document.querySelector('.pv-devfolio-fallback');

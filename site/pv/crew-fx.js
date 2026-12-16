@@ -82,7 +82,7 @@ export function initCrewFx(sec) {
     h = Math.max(1, Math.round(r.height));
     canvas.width = w;
     canvas.height = h;
-    const target = mobile ? 26 : 44;
+    const target = mobile ? 14 : 40;
     while (particles.length < target) particles.push(spawnParticle({}, true));
     if (particles.length > target) particles.length = target;
   };
@@ -136,7 +136,7 @@ export function initCrewFx(sec) {
   const stop = onFrame(dt => {
     if (!visible || document.hidden) return;
     acc += dt;
-    if (acc < 1 / 30) return;
+    if (acc < (mobile ? 1 / 24 : 1 / 30)) return;
     const step = acc;
     acc = 0;
     t += step;

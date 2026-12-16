@@ -1,5 +1,5 @@
-// The landing links must work even if the page modules or hero artwork stall.
-// Also exercise the scroll choreography, which the 3D world check never enters.
+// The page view stays behind the loading screen until all modules, artwork,
+// and assets finish loading end-to-end, then opens with full responsiveness.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -31,32 +31,51 @@ try {
     try {
       const entry = new URL(url);
       if (width < 500) entry.searchParams.set('plain', '');
-      await page.goto(entry.href, { waitUntil: 'commit' });
-      const hero = page.locator('.pv-hero');
-      await hero.locator('[data-3d]').click({ trial: true, timeout: 5000 });
-      await hero.locator('.pv-devfolio-fallback').click({ trial: true, timeout: 5000 });
-      assert.equal(await hero.getByRole('heading', { name: 'PeakHacks' }).isVisible(), true);
-      const letters = hero.locator('.pv-letters path');
-      assert.equal(await letters.count(), 9);
-      assert.equal(await letters.first().evaluate(el => getComputedStyle(el).opacity), '1');
+      await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
       assert.equal(new URL(page.url()).searchParams.has('plain'), false);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
+      assert.equal(await page.locator('#loading').isVisible(), true);
+      assert.equal(await page.locator('.pv-hero').isVisible(), false);
+
       releaseModules();
-      await page.locator('.pv-count .pv-unit, .pv-count .pv-live').first().waitFor({ timeout: 5000 });
+      await page.waitForSelector('.pv-count .pv-unit, .pv-count .pv-live', { state: 'attached', timeout: 5000 });
+      // Still gated on loading screen while hero artwork is in flight.
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
+      assert.equal(await page.locator('#loading').isVisible(), true);
       assert.equal(requests.some(path => path.includes('/pv/end/')), false);
-      await page.locator('.pv-bar .pv-btn[data-to=contact]').click({ timeout: 5000 });
     } finally {
       releaseModules();
       releaseArt();
     }
+    await page.waitForFunction(() => !document.documentElement.classList.contains('pv-loading'), { timeout: 20000 });
     await page.waitForSelector('.pv-wordmark.has-art');
     await page.waitForFunction(() => window.__pv?.mascot);
     await page.waitForSelector('.pv-progress.is-loaded', { state: 'attached' });
     assert.equal(await page.locator('.pv-progress').evaluate(el => el.style.getPropertyValue('--loaded')), '1');
+
+    const hero = page.locator('.pv-hero');
+    await hero.locator('[data-3d]').click({ trial: true, timeout: 5000 });
+    await hero.locator('.pv-devfolio-fallback').click({ trial: true, timeout: 5000 });
+    assert.equal(await hero.getByRole('heading', { name: 'PeakHacks' }).isVisible(), true);
     const variant = width < 500 ? 'mobile' : 'bg';
-    for (const asset of [`awards-${variant}.webp`, `echoes-${variant}.webp`, 'tracks-autumn-bg.jpg', 'timeline-bg.webp', 'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png']) {
+    for (const asset of [
+      `awards-${variant}.webp`, `crew-${variant}.webp`, `echoes-${variant}.webp`,
+      'cherry-grove.webp', 'legacy-bg.webp', 'tracks-autumn-bg.jpg',
+      'timeline-bg.webp', 'contact-nether-bg.jpg', 'end-nebula-bg.jpg', 'me.png',
+    ]) {
       assert.ok(requests.includes('/assets/' + asset), `Missing preload for ${asset}`);
     }
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const domAudit = await page.evaluate(() => {
+      const vw = innerWidth;
+      const badImgs = [...document.querySelectorAll('#pv img[src]')].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src'));
+      const badSects = [...document.querySelectorAll('[data-sect]')].filter(s => s.scrollWidth > vw + 1).map(s => `${s.id}:${s.scrollWidth}`);
+      return { docOverflow: document.documentElement.scrollWidth > vw + 1, badImgs, badSects };
+    });
+    assert.equal(domAudit.docOverflow, false);
+    assert.deepEqual(domAudit.badImgs, []);
+    assert.deepEqual(domAudit.badSects, []);
+
+    await page.locator('.pv-bar .pv-btn[data-to=contact]').click({ timeout: 5000 });
     await page.locator('#pvTabMsg').click();
     await page.locator('#pvPanelMsg textarea').waitFor();
     await page.locator('.pv-faq summary').first().click();
@@ -67,7 +86,7 @@ try {
     await page.waitForFunction(() => window.__pv.mascot.state().visible);
     assert.equal(await page.locator(width < 500 ? '#quests.is-deck' : '#quests.is-fan').count(), 1);
     assert.deepEqual(errors, []);
-    console.log(`PASS plain view at ${width}px: cold start with stalled modules and images, runner, timeline, tracks and forms`);
+    console.log(`PASS plain view at ${width}px: end-to-end loading gate, responsive sections, runner, timeline, tracks and forms`);
     await page.close();
   }
 

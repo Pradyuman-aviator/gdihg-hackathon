@@ -32,6 +32,7 @@ export function initCherryPetals(section, options = {}) {
   };
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isMobile = () => window.innerWidth <= 760;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -40,11 +41,13 @@ export function initCherryPetals(section, options = {}) {
   let rafId = 0;
   let lastTime = 0;
   let elapsed = 0;
+  let frameAcc = 0;
   const petals = [];
 
   const rand = (min, max) => min + Math.random() * (max - min);
 
   function targetCountForWidth(w) {
+    if (isMobile()) return Math.round(Math.min(22, Math.max(12, w / 24)));
     return Math.round(Math.min(cfg.maxCount, Math.max(cfg.minCount, w / cfg.widthPerPetal)));
   }
 
@@ -78,7 +81,7 @@ export function initCherryPetals(section, options = {}) {
     const rect = section.getBoundingClientRect();
     const nextW = Math.max(1, Math.round(rect.width));
     const nextH = Math.max(1, Math.round(rect.height));
-    const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const nextDpr = isMobile() ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
     if (nextW === width && nextH === height && nextDpr === dpr) return;
 
@@ -144,9 +147,19 @@ export function initCherryPetals(section, options = {}) {
   function tick(now) {
     rafId = 0;
     if (destroyed || !visible || document.hidden || motionQuery.matches) return;
-    const dt = Math.min(MAX_DT, Math.max(0, (now - lastTime) / 1000));
+    const rawDt = Math.min(MAX_DT, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    drawFrame(dt);
+    if (isMobile()) {
+      frameAcc += rawDt;
+      if (frameAcc < 1 / 24) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      drawFrame(Math.min(frameAcc, MAX_DT));
+      frameAcc = 0;
+    } else {
+      drawFrame(rawDt);
+    }
     rafId = requestAnimationFrame(tick);
   }
 

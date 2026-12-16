@@ -71,12 +71,28 @@ export function createPostProcessing(renderer, { threshold = 0.82, strength = 0.
   passScene.add(passMesh);
 
   let enabled = true;
+  let sizedW = 1, sizedH = 1, sizedPr = 1, targetsAllocated = false;
   let lastCalls = 0;
   let lastTriangles = 0;
+
+  const syncTargetSizes = () => {
+    if (!enabled) return;
+    const rw = Math.max(2, Math.round(sizedW * sizedPr));
+    const rh = Math.max(2, Math.round(sizedH * sizedPr));
+    const hw = Math.max(2, Math.floor(rw * 0.5));
+    const hh = Math.max(2, Math.floor(rh * 0.5));
+    sceneRT.setSize(rw, rh);
+    brightRT.setSize(hw, hh);
+    blurH.setSize(hw, hh);
+    blurV.setSize(hw, hh);
+    blurMat.uniforms.uResolution.value.set(hw, hh);
+    targetsAllocated = true;
+  };
 
   return {
     setEnabled(v) {
       enabled = Boolean(v);
+      if (enabled && !targetsAllocated) syncTargetSizes();
     },
     isEnabled() {
       return enabled;
@@ -91,6 +107,8 @@ export function createPostProcessing(renderer, { threshold = 0.82, strength = 0.
     // Link the three pass programs off the main thread, each for the target
     // it draws into (the composite draws to the canvas, with tone mapping).
     async compileAsync() {
+      if (!enabled) return;
+      if (!targetsAllocated) syncTargetSizes();
       for (const [mat, rt] of [[extractMat, brightRT], [blurMat, blurH], [compMat, null]]) {
         passMesh.material = mat;
         renderer.setRenderTarget(rt);
@@ -99,15 +117,9 @@ export function createPostProcessing(renderer, { threshold = 0.82, strength = 0.
       renderer.setRenderTarget(null);
     },
     setSize(width, height, pixelRatio) {
-      const rw = Math.max(2, Math.round(width * pixelRatio));
-      const rh = Math.max(2, Math.round(height * pixelRatio));
-      const hw = Math.max(2, Math.floor(rw * 0.5));
-      const hh = Math.max(2, Math.floor(rh * 0.5));
-      sceneRT.setSize(rw, rh);
-      brightRT.setSize(hw, hh);
-      blurH.setSize(hw, hh);
-      blurV.setSize(hw, hh);
-      blurMat.uniforms.uResolution.value.set(hw, hh);
+      sizedW = width; sizedH = height; sizedPr = pixelRatio;
+      if (!enabled) return;
+      syncTargetSizes();
     },
     render(scene, camera) {
       if (!enabled) {

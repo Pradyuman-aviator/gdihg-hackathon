@@ -1,7 +1,7 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (which side the active timeline card is on, how fast the past-events
 // rail moves, the void's progress).
-import { track, onFrame, onRead, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
+import { track, onFrame, onRead, onLite, state, reduced, goTo, measure, whenQuiet } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 import { initAwardsFx } from './awards-fx.js';
@@ -845,7 +845,8 @@ function legacy(root) {
 function partners(root) {
   const sec = $('.pv-partners', root);
   if (sec) {
-    initCherryPetals(sec);
+    const stopPetals = initCherryPetals(sec);
+    onLite(() => stopPetals?.());
     const layers = $$('.pv-partners-media, .pv-partners-cherry-glow', sec);
     if (!reduced && layers.length) {
       track(sec, p => {

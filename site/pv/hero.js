@@ -145,7 +145,7 @@ function initSnow(hero) {
     canvas.width = w;
     canvas.height = h;
     let targetCount = mobile
-      ? Math.min(44, Math.max(26, Math.round((w * h) / 14000)))
+      ? Math.min(28, Math.max(16, Math.round((w * h) / 18000)))
       : Math.min(82, Math.max(46, Math.round((w * h) / 19000)));
     // Lite mode keeps the snow (and the piles) with half the flakes.
     if (lite) targetCount = Math.round(targetCount / 2);

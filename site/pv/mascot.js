@@ -33,6 +33,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   if (reduced) return null;
   const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 
+  const mobile = matchMedia('(max-width: 760px)').matches;
   const small = Math.min(innerWidth, innerHeight) < 700;
   const canvas = document.createElement('canvas');
   canvas.className = 'pv-mascot';
@@ -40,7 +41,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   let renderer;
   try {
     // Ask for the context on this canvas first: without WebGL the page simply has no runner.
-    const attrs = { alpha: true, antialias: !small && !weak, powerPreference: 'low-power', premultipliedAlpha: true };
+    const attrs = { alpha: true, antialias: !small && !mobile && !weak, powerPreference: 'low-power', premultipliedAlpha: true };
     const context = canvas.getContext('webgl2', attrs);
     if (!context) return null;
     renderer = new THREE.WebGLRenderer({ canvas, context, ...attrs });
@@ -50,7 +51,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   }
   root.append(canvas);
   // Phones draw the full-screen runner layer at 1x pixels: the blocky model still reads cleanly.
-  renderer.setPixelRatio(small || weak ? 1 : Math.min(devicePixelRatio || 1, 1.6));
+  renderer.setPixelRatio(small || mobile || weak ? 1 : Math.min(devicePixelRatio || 1, 1.25));
   renderer.localClippingEnabled = true;
   renderer.setClearColor(0x000000, 0);
   // Shader error checks read the compile log synchronously, which stalls the
@@ -134,15 +135,14 @@ export async function initMascot(root, { skin = '' } = {}) {
   shadow.rotation.x = -Math.PI / 2 + 0.35;
   av.root.add(shadow);
 
-  // ---------- Trophy (loaded when the prizes come near) ----------
+  // ---------- Trophy (preloaded upfront during loading gate so #awards never stutters mid-scroll) ----------
   const trophy = new THREE.Group();
   trophy.visible = false;
   scene.add(trophy);
-  let trophyLoading = false;
+  let trophyPromise = null;
   function loadTrophy() {
-    if (trophyLoading) return;
-    trophyLoading = true;
-    import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
+    if (trophyPromise) return trophyPromise;
+    trophyPromise = import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => new Promise(resolve => {
       new GLTFLoader().load('assets/models/gdg_labyrinth_trophy.glb', gltf => {
         const m = gltf.scene;
         m.rotation.x = -Math.PI / 2;
@@ -154,10 +154,14 @@ export async function initMascot(root, { skin = '' } = {}) {
         holder.scale.setScalar(1 / size.y);
         m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if ('emissive' in o.material) o.material.emissive = new THREE.Color(0x2a1204); } });
         trophy.add(holder);
-        // Link its shaders and upload its textures now, not on the frame it first comes on screen.
-        idle(warm);
-      }, undefined, err => console.warn('Trophy did not load', err));
-    });
+        warm();
+        resolve(true);
+      }, undefined, err => {
+        console.warn('Trophy did not load', err);
+        resolve(false);
+      });
+    })).catch(() => false);
+    return trophyPromise;
   }
 
   // ---------- End Portal anchor (3D visuals live in EndDimensionScene) ----------
@@ -198,8 +202,9 @@ export async function initMascot(root, { skin = '' } = {}) {
   // The canvas window: where it sits on screen (x, y) and its size (cw, ch), in CSS px.
   const win = { x: 0, y: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN };
   function resize() {
-    vw = innerWidth; vh = innerHeight;
-    win.cw = 0; // reallocate the canvas on the next frame
+    const nextVw = innerWidth, nextVh = innerHeight;
+    if (nextVw !== vw) win.cw = 0; // only reallocate buffer when width changes (prevents mobile URL bar reallocs)
+    vw = nextVw; vh = nextVh;
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
     ppu = vh / (2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
@@ -546,16 +551,17 @@ export async function initMascot(root, { skin = '' } = {}) {
     renderer.clear();
   }
   warm();
+  const ready = loadTrophy();
 
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
   let elapsed = 0;
   onFrame(dt => {
-    // Keep the same poses and travel speed on low-end devices at 30 updates/s.
-    if (weak) {
+    // Keep the same poses and travel speed on mobile/low-end devices at ~28 updates/s.
+    if (weak || mobile) {
       elapsed += dt;
-      if (elapsed < 1 / 32) return;
+      if (elapsed < 1 / 28) return;
       dt = Math.min(elapsed, 0.05);
       elapsed = 0;
     }
@@ -670,7 +676,8 @@ export async function initMascot(root, { skin = '' } = {}) {
     const x1 = Math.min(vw, box.x1 + PAD), y1 = Math.min(vh, box.y1 + PAD);
     if (!(x1 > x0 && y1 > y0)) return false;
     const w = x1 - x0, h = y1 - y0;
-    if (w > win.cw || h > win.ch || w < win.cw * 0.5 || h < win.ch * 0.5) {
+    // Grow-only coarse allocation prevents mid-scroll WebGL framebuffer reallocations.
+    if (w > win.cw || h > win.ch) {
       win.cw = Math.min(Math.ceil(vw / STEP) * STEP, Math.ceil((w + STEP) / STEP) * STEP);
       win.ch = Math.min(Math.ceil(vh / STEP) * STEP, Math.ceil((h + STEP) / STEP) * STEP);
       renderer.setSize(win.cw, win.ch, false);
@@ -689,6 +696,7 @@ export async function initMascot(root, { skin = '' } = {}) {
 
   // For checks: the runner's box on screen, and what the director is doing.
   const api = {
+    ready,
     state() {
       return { visible: runner.visible, h: Math.round(height * ppu), x: Math.round(pos.x * ppu + vw / 2), y: Math.round(vh / 2 - pos.y * ppu), z: +z.toFixed(2), slot: dbg.slot, travel: dbg.travel, far: dbg.far, k: +dbg.k.toFixed(3) };
     },
