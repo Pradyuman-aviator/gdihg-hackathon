@@ -85,7 +85,7 @@ if (new URLSearchParams(location.search).has('lite')) goLite();
 
 function tick(now) {
   govern(now, now - last);
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
   last = now;
   const y = scrollY;
   const dy = y - lastY; lastY = y;

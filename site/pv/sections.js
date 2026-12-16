@@ -34,6 +34,17 @@ function bar(root) {
   const menu = $('#pvMenu', root), burger = $('.pv-burger', el);
   const awardsPin = $('.pv-awards-pin', root);
   let top = true, hidden = false, wantHide = false, shownP = -1;
+  let awardsTop = 0, awardsBottom = 0;
+  const measureAwards = () => {
+    if (!awardsPin) return;
+    const r = awardsPin.getBoundingClientRect();
+    awardsTop = r.top + scrollY;
+    awardsBottom = awardsTop + r.height;
+  };
+  measureAwards();
+  addEventListener('resize', measureAwards);
+  document.fonts?.ready.then(measureAwards);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureAwards).observe(root);
 
   // On laptop/desktop viewports, hide the floating navbar while THE HOARD stage
   // is pinned so the heading and XP bar stay unobstructed, then slide it back down.
@@ -42,8 +53,7 @@ function bar(root) {
       wantHide = false;
       return;
     }
-    const r = awardsPin.getBoundingClientRect();
-    wantHide = r.top <= 96 && r.bottom >= state.vh * 0.86;
+    wantHide = awardsTop - state.y <= 96 && awardsBottom - state.y >= state.vh * 0.86;
   });
 
   onFrame(() => {

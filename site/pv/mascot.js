@@ -152,7 +152,18 @@ export async function initMascot(root, { skin = '' } = {}) {
         const holder = new THREE.Group();
         holder.add(m);
         holder.scale.setScalar(1 / size.y);
-        m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if ('emissive' in o.material) o.material.emissive = new THREE.Color(0x2a1204); } });
+        m.traverse(o => {
+          if (!o.isMesh || !o.material) return;
+          const prev = o.material;
+          o.material = new THREE.MeshLambertMaterial({
+            color: prev.color ? prev.color.clone() : 0xffffff,
+            emissive: 0x2a1204,
+            vertexColors: !!prev.vertexColors,
+            transparent: !!prev.transparent,
+            opacity: prev.opacity ?? 1,
+            side: prev.side,
+          });
+        });
         trophy.add(holder);
         warm();
         resolve(true);
@@ -200,19 +211,23 @@ export async function initMascot(root, { skin = '' } = {}) {
   // ---------- Layout helpers ----------
   let vw = innerWidth, vh = innerHeight, ppu = 1;
   // The canvas window: where it sits on screen (x, y) and its size (cw, ch), in CSS px.
-  const win = { x: 0, y: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN };
+  const win = { x: 0, y: 0, cw: 0, ch: 0, shownX: NaN, shownY: NaN, smallFrames: 0 };
+  let slotsDirty = true;
   function resize() {
     const nextVw = innerWidth, nextVh = innerHeight;
-    if (nextVw !== vw) win.cw = 0; // only reallocate buffer when width changes (prevents mobile URL bar reallocs)
+    if (nextVw !== vw) { win.cw = 0; win.smallFrames = 0; } // only reallocate buffer when width changes (prevents mobile URL bar reallocs)
     vw = nextVw; vh = nextVh;
+    slotsDirty = true;
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
     ppu = vh / (2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
   }
   resize();
   addEventListener('resize', resize);
+  document.fonts?.ready.then(() => { slotsDirty = true; });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { slotsDirty = true; }).observe(root);
   // Lite mode (scroll.js): the runner is drawn at 1x pixels.
-  onLite(() => { renderer.setPixelRatio(1); win.cw = 0; });
+  onLite(() => { renderer.setPixelRatio(1); win.cw = 0; win.smallFrames = 0; });
   const toWorld = (px, py, out = new THREE.Vector3()) => out.set((px - vw / 2) / ppu, (vh / 2 - py) / ppu, 0);
 
   const slots = $$('[data-slot]').map(el => ({
@@ -220,31 +235,55 @@ export async function initMascot(root, { skin = '' } = {}) {
     scale: +el.dataset.scale || 0.94, enter: el.dataset.enter || 'edge', pinned: false,
     travel: el.dataset.travel || 'run', mode: el.dataset.move || '', expr: el.dataset.expr || 'neutral',
     sticky: 'sticky' in el.dataset, pin: el.closest('.pv-pin, .pv-tl'), rect: null, hold: [0, 0],
+    docLeft: 0, docTop: NaN, width: 0, height: 0, pinTop: 0, pinH: 0, holdEnd: +(el.dataset.holdEnd || 1),
+    span: el.dataset.move === 'hurdle' ? [0.95, 0.15] : [0.66, 0.4],
   }));
-  // Sizes come from CSS; read at the start of every frame (onRead), before
-  // anything on the page is written, so the rects never force a layout.
-  // Slots hidden at this screen size (display: none) are skipped.
+  // Cache static slot document boxes when layout changes, and only read live
+  // DOM rects during scroll for sticky/treadmill slots currently in view.
+  function measureSlots(y) {
+    slotsDirty = false;
+    for (const s of slots) {
+      const r = s.el.getBoundingClientRect();
+      s.width = r.width; s.height = r.height;
+      s.docLeft = r.left;
+      if (s.sticky && s.pin) {
+        const pr = s.pin.getBoundingClientRect();
+        s.pinTop = pr.top + y;
+        s.pinH = pr.height;
+        if (Number.isNaN(s.docTop) || pr.top > 1) s.docTop = r.top + y;
+        s.hold = [s.pinTop - vh * 0.05, s.pinTop + Math.max(vh * 0.3, s.pinH - vh) * s.holdEnd];
+      } else {
+        s.docTop = r.top + y;
+        const c = s.docTop + s.height / 2;
+        s.hold = [c - vh * s.span[0], c - vh * s.span[1]];
+      }
+    }
+  }
   const act = [];
   function layout() {
     const y = state.y;
+    if (slotsDirty) measureSlots(y);
     act.length = 0;
     for (const s of slots) {
-      const r = s.el.getBoundingClientRect();
+      let top = s.docTop - y, r;
+      if (s.sticky && s.pin && s.width && s.height) {
+        const pTop = s.pinTop - y, pBot = pTop + s.pinH;
+        s.pinned = pTop <= 1 && pBot >= vh - 1;
+        if (pTop <= vh && pBot >= 0) {
+          r = s.el.getBoundingClientRect();
+          if (s.mode === 'treadmill') s.parentRect = s.el.parentElement.getBoundingClientRect();
+        } else {
+          if (pBot < 0) top = s.pinTop + s.pinH - s.height - y;
+          r = { left: s.docLeft, top, right: s.docLeft + s.width, bottom: top + s.height, width: s.width, height: s.height };
+          if (s.mode === 'treadmill') s.parentRect = r;
+        }
+      } else {
+        s.pinned = false;
+        r = { left: s.docLeft, top, right: s.docLeft + s.width, bottom: top + s.height, width: s.width, height: s.height };
+      }
       s.rect = r;
       if (!r.width || !r.height) continue;
-      if (s.mode === 'treadmill') s.parentRect = s.el.parentElement.getBoundingClientRect();
       act.push(s);
-      if (s.sticky && s.pin) {
-        const pr = s.pin.getBoundingClientRect();
-        const top = pr.top + y;
-        s.hold = [top - vh * 0.05, top + Math.max(vh * 0.3, pr.height - vh) * (+s.el.dataset.holdEnd || 1)];
-        s.pinned = pr.top <= 1 && pr.bottom >= vh - 1;
-      } else {
-        const c = r.top + y + r.height / 2;
-        const span = s.mode === 'hurdle' ? [0.95, 0.15] : [0.66, 0.4];
-        s.hold = [c - vh * span[0], c - vh * span[1]];
-        s.pinned = false;
-      }
     }
   }
   onRead(layout);
@@ -323,7 +362,7 @@ export async function initMascot(root, { skin = '' } = {}) {
 
   // Spring state, in px (x on screen, y in page coordinates, h tall) and world units (z).
   const S = { x: 0, y: 0, z: 0, h: 0, vx: 0, vy: 0, vz: 0, vh: 0, init: false, attach: null, scroll: 0, entering: false };
-  const SPRING = { xy: [15, 0.8], h: [11, 1], z: [6, 0.82] };
+  const SPRING = { xy: [22, 0.9], h: [14, 1], z: [8, 0.85] };
   function spring(dt, key, vkey, target, [w, zeta]) {
     S[vkey] += (w * w * (target - S[key]) - 2 * zeta * w * S[vkey]) * dt;
     S[key] += S[vkey] * dt;
@@ -423,7 +462,12 @@ export async function initMascot(root, { skin = '' } = {}) {
       S.attach = attach;
     }
     // Off screen and not making an entrance: no need to fly across the page.
-    if (!visible && !S.entering && Math.hypot(tx - S.x, ty - S.y) > vh * 0.6) { S.x = tx; S.y = ty; S.vx = S.vy = 0; }
+    if (!visible && !S.entering && Math.hypot(tx - S.x, ty - S.y) > vh * 0.55) { S.x = tx; S.y = ty; S.vx = S.vy = 0; }
+    // Keep non-traveling vertical spring tight against rapid touch-flick scroll.
+    if (!travel && !pinned && !S.entering && Math.abs(ty - S.y) > vh * 0.65) {
+      S.y = ty + Math.sign(S.y - ty) * vh * 0.65;
+      S.vy *= 0.25;
+    }
     const steps = Math.max(1, Math.ceil(dt / (1 / 120))), sdt = dt / steps;
     for (let n = 0; n < steps; n++) {
       spring(sdt, 'x', 'vx', tx, SPRING.xy);
@@ -556,15 +600,7 @@ export async function initMascot(root, { skin = '' } = {}) {
   // ---------- Frame ----------
   let lastVis = true, shaken = false;
   const pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), ps = new THREE.Vector3(), pe = new THREE.Euler();
-  let elapsed = 0;
   onFrame(dt => {
-    // Keep the same poses and travel speed on mobile/low-end devices at ~28 updates/s.
-    if (weak || mobile) {
-      elapsed += dt;
-      if (elapsed < 1 / 28) return;
-      dt = Math.min(elapsed, 0.05);
-      elapsed = 0;
-    }
     t += dt;
     const { A, B, travel } = direct(dt);
 
@@ -664,7 +700,7 @@ export async function initMascot(root, { skin = '' } = {}) {
     box.x0 = Math.min(box.x0, sx - rx * ppu * f); box.x1 = Math.max(box.x1, sx + rx * ppu * f);
     box.y0 = Math.min(box.y0, sy - dy1 * ppu * f); box.y1 = Math.max(box.y1, sy + dy0 * ppu * f);
   }
-  const STEP = 128, PAD = 48;
+  const STEP = 128, PAD = 28;
   function fit() {
     box.x0 = box.y0 = Infinity; box.x1 = box.y1 = -Infinity;
     // Runner: arms raised, wings and squash all stay inside these bounds.
@@ -676,12 +712,25 @@ export async function initMascot(root, { skin = '' } = {}) {
     const x1 = Math.min(vw, box.x1 + PAD), y1 = Math.min(vh, box.y1 + PAD);
     if (!(x1 > x0 && y1 > y0)) return false;
     const w = x1 - x0, h = y1 - y0;
-    // Grow-only coarse allocation prevents mid-scroll WebGL framebuffer reallocations.
-    if (w > win.cw || h > win.ch) {
-      win.cw = Math.min(Math.ceil(vw / STEP) * STEP, Math.ceil((w + STEP) / STEP) * STEP);
-      win.ch = Math.min(Math.ceil(vh / STEP) * STEP, Math.ceil((h + STEP) / STEP) * STEP);
+    const needW = Math.min(Math.ceil(vw / STEP) * STEP, Math.ceil((w + 64) / STEP) * STEP);
+    const needH = Math.min(Math.ceil(vh / STEP) * STEP, Math.ceil((h + 64) / STEP) * STEP);
+    // Grow immediately when needed; shrink with hysteresis so temporary swoops do not leave a huge transparent buffer.
+    if (needW > win.cw || needH > win.ch) {
+      win.cw = Math.max(win.cw, needW);
+      win.ch = Math.max(win.ch, needH);
+      win.smallFrames = 0;
       renderer.setSize(win.cw, win.ch, false);
       canvas.style.width = `${win.cw}px`; canvas.style.height = `${win.ch}px`;
+    } else if (needW < win.cw || needH < win.ch) {
+      if (++win.smallFrames >= 45) {
+        win.cw = needW;
+        win.ch = needH;
+        win.smallFrames = 0;
+        renderer.setSize(win.cw, win.ch, false);
+        canvas.style.width = `${win.cw}px`; canvas.style.height = `${win.ch}px`;
+      }
+    } else {
+      win.smallFrames = 0;
     }
     // Centre the window on the box, kept on screen; whole pixels so the image stays sharp.
     win.x = Math.round(Math.min(Math.max((x0 + x1 - win.cw) / 2, Math.min(0, vw - win.cw)), Math.max(0, vw - win.cw)));

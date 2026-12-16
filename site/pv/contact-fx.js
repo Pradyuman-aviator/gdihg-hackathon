@@ -248,7 +248,7 @@ export function initContactFx(sec) {
   };
 
   const stop = onFrame(dt => {
-    if (!visible || document.hidden) return false;
+    if (!visible || document.hidden || Math.abs(state.vy) > 450) return false;
     acc += dt;
     if (acc < (mobile ? 1 / 24 : 1 / 30)) return true;
     const step = acc;

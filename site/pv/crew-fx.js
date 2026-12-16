@@ -134,15 +134,16 @@ export function initCrewFx(sec) {
   }
 
   const stop = onFrame(dt => {
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || Math.abs(state.vy) > 450) return false;
     acc += dt;
-    if (acc < (mobile ? 1 / 24 : 1 / 30)) return;
+    if (acc < (mobile ? 1 / 24 : 1 / 30)) return true;
     const step = acc;
     acc = 0;
     t += step;
     ctx.clearRect(0, 0, w, h);
     drawStars();
     drawParticles(step);
+    return true;
   });
 
   onLite(() => {
