@@ -6659,7 +6659,7 @@ html.pv-lite .pv-hero-dragon {
   isolation: isolate;
 }
 
-.pv-crew.pv-near .pv-crew-media {
+.pv-crew-media {
   position: absolute;
   inset: -4% 0;
   z-index: 0;
@@ -6672,7 +6672,7 @@ html.pv-lite .pv-hero-dragon {
 
 @media (max-aspect-ratio: 4/5),
 (max-width: 760px) {
-  .pv-crew.pv-near .pv-crew-media {
+  .pv-crew-media {
     background-image: url("../../assets/crew-mobile.webp");
     background-position: center 44%;
   }
@@ -7351,7 +7351,7 @@ html.pv-lite .pv-boss-souls {
   isolation: isolate;
 }
 
-.pv-past.pv-near .pv-past-bg {
+.pv-past-bg {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -7377,7 +7377,7 @@ html.pv-lite .pv-boss-souls {
 
 @media (max-aspect-ratio: 4/5),
 (max-width: 760px) {
-  .pv-past.pv-near .pv-past-bg {
+  .pv-past-bg {
     background-image: url("../../assets/echoes-mobile.png");
     background-image: image-set(url("../../assets/echoes-mobile.webp") type("image/webp"), url("../../assets/echoes-mobile.png") type("image/png"));
     background-position: center 46%;
@@ -9100,11 +9100,7 @@ html.pv-lite .pv-boss-souls {
   justify-content: flex-start;
   align-items: center;
   padding-top: calc(var(--bar) + 4vh);
-  background: #04020a center / cover no-repeat;
-}
-
-.pv-void.pv-near .pv-void-stage {
-  background-image: url("../../assets/end-nebula-bg.jpg");
+  background: #04020a url("../../assets/end-nebula-bg.jpg") center / cover no-repeat;
 }
 
 .pv-end-canvas {
@@ -10500,8 +10496,12 @@ html.pv-lite .pv-boss-souls {
 
   .pv-film-strip,
   .pv-crew-wrap-bg,
-  .pv-past.pv-near .pv-past-bg,
+  .pv-past-bg,
   .pv-awards-wrap-bg,
+  .pv-partners-bg,
+  .pv-timeline-wrap-bg,
+  .pv-ticker,
+  .pv-marquee,
   .pv-quests-stage::before {
     -webkit-mask-image: none;
     mask-image: none;
@@ -10524,7 +10524,8 @@ html.pv-lite .pv-boss-souls {
     background: linear-gradient(155deg, rgba(10, 26, 40, .86), rgba(7, 17, 29, .92));
   }
 
-  .pv-embers {
+  .pv-embers,
+  .pv-crew-glow {
     mix-blend-mode: normal;
   }
 
@@ -10844,6 +10845,11 @@ html.pv-lite .pv-boss-souls {
     order: -1;
     width: 50%;
     margin: 0 0 0 auto;
+    overflow: hidden;
+  }
+
+  .pv-slot-glow {
+    filter: none;
   }
 
   .pv-hall-tiers {
@@ -11572,7 +11578,7 @@ body.pv-on .counted {
 /* ---------- Touch screens: reveals without blur ----------
    Animating a blur repaints the element on every frame, which phones feel while scrolling. The same
    reveals run here with movement and fade only. (Later @keyframes of the same name win when this applies.) */
-@media (hover: none) {
+@media (hover: none), (max-width: 760px) {
   @keyframes pv-up {
     from {
       opacity: 0;

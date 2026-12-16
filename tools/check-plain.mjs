@@ -42,7 +42,6 @@ try {
       // Still gated on loading screen while hero artwork is in flight.
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pv-loading')), true);
       assert.equal(await page.locator('#loading').isVisible(), true);
-      assert.equal(requests.some(path => path.includes('/pv/end/')), false);
     } finally {
       releaseModules();
       releaseArt();
@@ -50,6 +49,8 @@ try {
     await page.waitForFunction(() => !document.documentElement.classList.contains('pv-loading'), { timeout: 20000 });
     await page.waitForSelector('.pv-wordmark.has-art');
     await page.waitForFunction(() => window.__pv?.mascot);
+    await page.waitForFunction(() => window.__pv?.endScene);
+    assert.ok(requests.some(path => path.includes('/pv/end/')), 'End Dimension scene preloaded during loading screen');
     await page.waitForSelector('.pv-progress.is-loaded', { state: 'attached' });
     assert.equal(await page.locator('.pv-progress').evaluate(el => el.style.getPropertyValue('--loaded')), '1');
 

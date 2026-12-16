@@ -25,6 +25,10 @@ if command -v npx >/dev/null; then
     xargs -0 npx --yes esbuild@0.25.10 --minify --charset=utf8 --format=esm \
       --target=chrome89,edge89,firefox108,safari16.4,ios16.4 \
       --outdir=. --outbase=. --allow-overwrite --log-level=warning)
+  (cd "$out" && find . -name '*.css' ! -name '*.min.css' -print0 |
+    xargs -0 npx --yes esbuild@0.25.10 --minify --charset=utf8 \
+      --target=chrome89,edge89,safari16 \
+      --outdir=. --outbase=. --allow-overwrite --log-level=warning)
 else
   echo 'npx not found: modules copied unminified' >&2
 fi

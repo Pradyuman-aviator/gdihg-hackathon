@@ -54,8 +54,8 @@ export async function initPageView() {
   magnetic(root);
   glow(root);
   ripple(root);
-  initHero(root);
-  initSections(root, { skin: config.skin });
+  const heroRes = initHero(root);
+  const sectionsRes = initSections(root, { skin: config.skin });
   initEmbers(root);
   measure(); kick();
   // Section positions are measured once and reused while scrolling. Re-measure
@@ -88,12 +88,17 @@ export async function initPageView() {
         })
         .catch(err => console.warn('Page view runner:', err));
 
-  await preloadPageAssets(root, skins, runner);
+  const warmup = Promise.all([
+    heroRes?.ready,
+    sectionsRes?.ready ? Promise.race([sectionsRes.ready, new Promise(resolve => setTimeout(resolve, 12000))]) : null,
+  ]).catch(err => console.warn('Page view scene warmup:', err));
+
+  await preloadPageAssets(root, skins, runner, warmup);
   await finishLoader();
 }
 
-// Preload and decode every visual asset, font, skin, and 3D mascot before opening the site.
-async function preloadPageAssets(root, skins, runner) {
+// Preload and decode every visual asset, font, skin, and 3D scene before opening the site.
+async function preloadPageAssets(root, skins, runner, warmup) {
   const heroMobile = matchMedia('(max-aspect-ratio: 4/5)').matches;
   const sectMobile = matchMedia('(max-aspect-ratio: 4/5), (max-width: 760px)').matches;
   const backgrounds = [
@@ -149,7 +154,7 @@ async function preloadPageAssets(root, skins, runner) {
     : Promise.resolve();
 
   const bar = root.querySelector('.pv-progress');
-  const assets = [skins, runner, fonts, ...Array.from(images.values(), waitImg)];
+  const assets = [skins, runner, warmup, fonts, ...Array.from(images.values(), waitImg)];
   let done = 0;
   const bump = () => {
     done++;
@@ -158,8 +163,8 @@ async function preloadPageAssets(root, skins, runner) {
     const status = done < assets.length * 0.65
       ? 'Loading artwork & logos…'
       : done < assets.length - 1
-        ? 'Preparing 3D mascot & fonts…'
-        : 'Finalizing scene…';
+        ? 'Warming 3D scenes & shaders…'
+        : 'Finalizing experience…';
     setLoader(0.24 + f * 0.72, status);
   };
   await Promise.all(assets.map(asset => Promise.resolve(asset).then(bump, bump)));

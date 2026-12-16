@@ -525,7 +525,12 @@ function crew(root) {
   addEventListener('resize', cache);
   addEventListener('load', cache);
   const curve = () => {
-    if (reduced) return;
+    if (reduced || state.vw <= 760) {
+      if (clampedCard.some(Boolean)) {
+        for (let i = 0; i < cards.length; i++) { cards[i].style.transform = ''; clampedCard[i] = false; }
+      }
+      return;
+    }
     for (let i = 0; i < cards.length; i++) {
       const rawD = (x + offs[i] - half) / half;
       const d = clamp(rawD, -1.4, 1.4);
@@ -617,18 +622,22 @@ function past(root) {
     if (!dist) return;
     tx = -dist * p;
     list.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
-    // Where each card is on screen, from the cached centres (no layout reads).
-    cards.forEach((c, i) => {
-      const mid = (listLeft + tx + (centres[i] || 0)) / state.vw - 0.5;
-      if (Number.isNaN(shown[i]) || Math.abs(mid - shown[i]) > 0.002) {
-        shown[i] = mid;
-        // The village plot turns towards the middle; its roofline/num/plaque move at distinct depths.
-        c.style.transform = `perspective(1100px) rotateY(${(mid * -8).toFixed(2)}deg) rotateX(var(--rx, 0deg))`;
-        if (arts[i].sky) arts[i].sky.style.translate = `${(mid * -26).toFixed(1)}px 0`;
-        if (arts[i].num) arts[i].num.style.translate = `${(mid * 36).toFixed(1)}px 0`;
-        if (arts[i].sign) arts[i].sign.style.translate = `${(mid * 10).toFixed(1)}px 0`;
-      }
-    });
+    if (state.vw <= 760) {
+      if (!Number.isNaN(shown[0])) unturn();
+    } else {
+      // Where each card is on screen, from the cached centres (no layout reads).
+      cards.forEach((c, i) => {
+        const mid = (listLeft + tx + (centres[i] || 0)) / state.vw - 0.5;
+        if (Number.isNaN(shown[i]) || Math.abs(mid - shown[i]) > 0.002) {
+          shown[i] = mid;
+          // The village plot turns towards the middle; its roofline/num/plaque move at distinct depths.
+          c.style.transform = `perspective(1100px) rotateY(${(mid * -8).toFixed(2)}deg) rotateX(var(--rx, 0deg))`;
+          if (arts[i].sky) arts[i].sky.style.translate = `${(mid * -26).toFixed(1)}px 0`;
+          if (arts[i].num) arts[i].num.style.translate = `${(mid * 36).toFixed(1)}px 0`;
+          if (arts[i].sign) arts[i].sign.style.translate = `${(mid * 10).toFixed(1)}px 0`;
+        }
+      });
+    }
     // Text only when it changes: each new text node is a style and layout change.
     syncActive(Math.min(cards.length - 1, Math.max(0, Math.round(p * (cards.length - 1)))));
   });
@@ -761,24 +770,24 @@ function contact(root) {
 // ---------- The void (Three.js End Dimension & End Portal stage) ----------
 function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const sec = $('.pv-void', root);
-  if (!sec) return;
+  if (!sec) return Promise.resolve();
   const over = $('.pv-void-over', sec);
   let endScene = null, want = false, shown = false, pendingP = 0, lastActive = null;
 
-  // Keep the entire Three.js graph out of the landing page's startup path.
-  // The scene starts at the first pause in scrolling once the footer is
-  // within four screens, and at 1200 px if there is no pause. It draws in a
-  // worker (EndDimensionScene.js); starting at a pause also spares browsers
-  // that draw it on the page.
-  let building = false, cancelQuiet = null;
+  // Preload & compile the End Dimension scene upfront during the loading screen
+  // so 1st-visit scrolling to the footer never stalls on WebGL shader compiles.
+  // IntersectionObserver in EndDimensionScene keeps its draw loop paused off-screen.
+  let resolveReady;
+  const ready = new Promise(resolve => { resolveReady = resolve; });
+  const doneReady = () => { signals.endReady = true; resolveReady(); };
+
+  let building = false;
   const build = async () => {
     if (building) return;
     building = true;
-    cancelQuiet?.();
-    near.disconnect(); close.disconnect();
     try {
       const { initEndDimensionScene } = await import('./end/EndDimensionScene.js');
-      endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: () => { signals.endReady = true; } });
+      endScene = initEndDimensionScene(sec, { skinUrl: skin, onReady: doneReady });
       if (endScene) {
         endScene.setProgress(pendingP);
         const active = signals.portalHanded || reduced;
@@ -792,19 +801,14 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
         };
         (window.__pv ??= {}).endScene = endScene;
       } else {
-        signals.endReady = true;
+        doneReady();
       }
     } catch (err) {
-      signals.endReady = true;
+      doneReady();
       console.warn('End Dimension unavailable:', err);
     }
   };
-  const near = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !cancelQuiet) cancelQuiet = whenQuiet(build, { quiet: 250 });
-  }, { rootMargin: '250% 0px' });
-  const close = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) build(); }, { rootMargin: '140px 0px' });
-  near.observe(sec);
-  close.observe(sec);
+  build();
 
   const syncShow = () => {
     const active = signals.portalHanded || reduced;
@@ -830,6 +834,8 @@ function voidFooter(root, { skin = 'assets/me.png' } = {}) {
     want = p > 0.44 || reduced;
     syncShow();
   });
+
+  return ready;
 }
 
 // ---------- Community: scroll progress drives the village backdrop's parallax ----------
@@ -942,5 +948,8 @@ function pauseOffscreen(root) {
 
 export function initSections(root, opts = {}) {
   pauseOffscreen(root);
-  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root); voidFooter(root, opts); drift(root);
+  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); legacy(root); marquees(root); quests(root); contact(root);
+  const voidReady = voidFooter(root, opts);
+  drift(root);
+  return { ready: voidReady };
 }
